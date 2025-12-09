@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindIt | Monitor Products</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script type="module" src="logout.js"></script>
+
+  <style>
+    .search-filter-section {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    .search-container {
+      position: relative;
+      flex: 1;
+      max-width: 350px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 45px 12px 15px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      background: white;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--green);
+    }
+
+    .search-icon {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #666;
+      font-size: 16px;
+    }
+
+    .filter-download-row {
+      display: flex;
+      gap: 15px;
+      margin-left: auto;
+    }
+
+    .filter-dropdown {
+      position: relative;
+    }
+
+    .filter-btn, .download-btn {
+      background: #2f8d46;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 44px;
+      white-space: nowrap;
+    }
+
+    .filter-btn:hover, .download-btn:hover {
+      background: #256f38;
+    }
+
+    .filter-content {
+      display: none;
+      position: absolute;
+      background: white;
+      width: 280px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      border-radius: 8px;
+      z-index: 1000;
+      top: 100%;
+      left: 0;
+      margin-top: 5px;
+      border: 1px solid #e0e0e0;
+      padding: 20px;
+    }
+
+    .filter-content.show {
+      display: block;
+    }
+
+    .filter-section {
+      margin-bottom: 20px;
+    }
+
+    .filter-section h4 {
+      color: var(--green);
+      margin-bottom: 12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .filter-options {
+      max-height: 120px;
+      overflow-y: auto;
+    }
+
+    .filter-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      cursor: pointer;
+    }
+
+    .filter-option:hover {
+      background: var(--light-green);
+    }
+
+    .filter-option input {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .filter-option label {
+      cursor: pointer;
+      font-size: 13px;
+      flex: 1;
+    }
+
+    .filter-all {
+      border-bottom: 1px solid #e0e0e0;
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+    }
+
+    .filter-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+      border-top: 1px solid #e0e0e0;
+      padding-top: 15px;
+    }
+
+    .filter-actions button {
+      flex: 1;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .apply-btn {
+      background: var(--green);
+      color: white;
+    }
+
+    .clear-btn {
+      background: #6c757d;
+      color: white;
+    }
+
+    .table-container {
+      overflow-x: auto;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 800px;
+    }
+
+    th, td {
+      padding: 15px;
+      border-bottom: 1px solid #eee;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    th {
+      background: var(--light-green);
+      font-weight: 600;
+      color: var(--green);
+    }
+
+    .btn { 
+      padding: 8px 16px; 
+      border: none; 
+      border-radius: 8px; 
+      cursor: pointer; 
+      font-size: 13px; 
+      font-weight: 600; 
+    }
+    .view-btn { 
+      background: var(--green); 
+      color: white; 
+    }
+
+    .status-text {
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .In-Stock { color: #2e7d32; }
+    .Out-of-Stock { color: #b02a37; }
+
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin: 25px 0;
+    }
+
+    .pagination-btn {
+      background: var(--green);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      min-width: 80px;
+    }
+
+    .pagination-btn:hover:not(:disabled) {
+      background: var(--dark-green);
+    }
+
+    .pagination-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .page-info {
+      font-weight: 700;
+      color: var(--green);
+      padding: 0 15px;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: #fff;
+      border-radius: 16px;
+      padding: 35px 40px;
+      width: 470px;
+      text-align: center;
+      position: relative;
+    }
+
+    .modal-content img {
+      width: 150px;
+      height: 150px;
+      border-radius: 12px;
+      object-fit: cover;
+      margin-bottom: 15px;
+    }
+
+    .modal-content h3 {
+      color: #2f8d46;
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    .modal-content p {
+      font-size: 15px;
+      color: #444;
+      text-align: left;
+      margin: 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-content input, .modal-content select {
+      flex: 1;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 14px;
+    }
+
+    .modal-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+      gap: 10px;
+    }
+
+    .modal-buttons button {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .back-btn { background: #f2f2f2; color: #333; }
+    .edit-btn { background: #ffc107; color: #000; }
+    .delete-btn { background: #dc3545; color: #fff; }
+
+    .close-x {
+      position: absolute;
+      top: 14px; right: 18px;
+      font-size: 22px;
+      color: #555;
+      cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+      .search-filter-section {
+        flex-direction: column;
+        gap: 10px;
+      }
+      
+      .search-container {
+        max-width: 100%;
+        width: 100%;
+      }
+      
+      .filter-download-row {
+        display: flex;
+        gap: 10px;
+        width: 100%;
+        margin-left: 0;
+      }
+      
+      .filter-dropdown, .download-btn {
+        flex: 1;
+      }
+      
+      .filter-btn, .download-btn {
+        width: 100%;
+        justify-content: center;
+        padding: 10px 12px;
+        height: 40px;
+        font-size: 12px;
+      }
+      
+      .filter-content {
+        width: 100%;
+        left: 0;
+        min-width: 280px;
+      }
+      
+      .pagination {
+        gap: 5px;
+      }
+      
+      .pagination-btn {
+        min-width: 70px;
+        padding: 6px 12px;
+        font-size: 13px;
+      }
+
+      .page-info {
+        padding: 0 10px;
+        font-size: 14px;
+      }
+
+      .modal-content {
+        width: 90%;
+        padding: 25px 20px;
+        margin: 20px;
+      }
+
+      .modal-content img {
+        width: 120px;
+        height: 120px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="mobile-navbar">
+    <div class="nav-content">
+      <button class="sidebar-toggle" id="mobileSidebarToggle">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <div class="nav-title"></div>
+      <div class="mobile-profile-section">
+        <button class="mobile-profile-btn" id="mobileProfileBtn">
+          <i class="fas fa-user-circle"></i>
+        </button>
+        <div class="mobile-profile-dropdown" id="mobileProfileDropdown">
+          <div class="user-info">
+            <div class="greeting" id="mobileUserGreeting">Hi, Juan Dela Cruz</div>
+            <div class="role" id="mobileUserRole">Admin</div>
+          </div>
+          <button class="dropdown-item" id="mobileMyProfileBtn">
+            <i class="fas fa-user"></i> My Profile
+          </button>
+          <button class="dropdown-item" id="mobileLogoutBtn">
+            <i class="fas fa-sign-out-alt"></i> Log Out
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="sidebar" id="sidebar">
+    <div class="logo">
+      <img src="assets/images/Minimalist_color_Canva-removebg-preview.png" alt="FindIt Logo" />
+    </div>
+    <div class="menu">
+      <a href="admin-dashboard.html"><i class="fas fa-chart-line"></i> Dashboard</a>
+    <a href="admin-user-management.html"><i class="fas fa-users"></i> User Management</a>
+    <a href="admin-monitor-products.html"class="active"><i class="fas fa-boxes"></i> Product Oversight</a>
+    <a href="admin-reports.html"><i class="fas fa-file-alt"></i> Complaints</a>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="header">
+      <div class="profile-section">
+        <button class="profile-btn" id="profileBtn">
+          <i class="fas fa-user-circle"></i>
+        </button>
+        <div class="profile-dropdown" id="profileDropdown">
+          <div class="user-info">
+            <div class="greeting" id="userGreeting">Hi, FindIt Admin</div>
+            <div class="role" id="userRole">Admin</div>
+          </div>
+          <button class="dropdown-item" id="myProfileBtn">
+            <i class="fas fa-user"></i> My Profile
+          </button>
+          <button class="dropdown-item" id="logoutBtn">
+            <i class="fas fa-sign-out-alt"></i> Log Out
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="search-filter-section">
+      <div class="search-container">
+        <input type="text" class="search-input" id="searchInput" placeholder="Search by product name or supplier..." />
+        <i class="fas fa-search search-icon"></i>
+      </div>
+
+      <div class="filter-download-row">
+        <div class="filter-dropdown">
+          <button class="filter-btn" id="filterBtn">
+            <i class="fas fa-filter"></i> Filter By
+          </button>
+          <div class="filter-content" id="filterContent">
+            <div class="filter-section">
+              <h4><i class="fas fa-tags"></i> Category</h4>
+              <div class="filter-all">
+                <div class="filter-option">
+                  <input type="checkbox" id="categoryAll" value="all">
+                  <label for="categoryAll">All Categories</label>
+                </div>
+              </div>
+              <div class="filter-options" id="categoryOptions"></div>
+            </div>
+
+            <div class="filter-section">
+              <h4><i class="fas fa-box"></i> Availability</h4>
+              <div class="filter-all">
+                <div class="filter-option">
+                  <input type="checkbox" id="availabilityAll" value="all">
+                  <label for="availabilityAll">All Availability</label>
+                </div>
+              </div>
+              <div class="filter-options" id="availabilityOptions">
+                <div class="filter-option">
+                  <input type="checkbox" id="availInStock" value="In Stock">
+                  <label for="availInStock">In Stock</label>
+                </div>
+                <div class="filter-option">
+                  <input type="checkbox" id="availOutOfStock" value="Out of Stock">
+                  <label for="availOutOfStock">Out of Stock</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="filter-section">
+              <h4><i class="fas fa-store"></i> Suppliers</h4>
+              <div class="filter-all">
+                <div class="filter-option">
+                  <input type="checkbox" id="supplierAll" value="all">
+                  <label for="supplierAll">All Suppliers</label>
+                </div>
+              </div>
+              <div class="filter-options" id="supplierOptions"></div>
+            </div>
+
+            <div class="filter-actions">
+              <button class="clear-btn" id="clearFilters">Clear All</button>
+              <button class="apply-btn" id="applyFilters">Apply Filters</button>
+            </div>
+          </div>
+        </div>
+
+        <button class="download-btn" id="downloadPDF">
+          <i class="fas fa-file-pdf"></i> Download PDF
+        </button>
+      </div>
+    </div>
+
+    <div class="table-container">
+      <table id="productTable">
+        <thead>
+          <tr>
+            <th>Product Name</th>
+            <th>Category</th>
+            <th>Supplier</th>
+            <th>Price</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="productTableBody">
+          <tr><td colspan="6" style="text-align:center;padding:30px;">Loading products...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination">
+      <button class="pagination-btn" id="prevPage" disabled>Previous</button>
+      <span class="page-info" id="pageInfo">Page 1 of 1</span>
+      <button class="pagination-btn" id="nextPage" disabled>Next</button>
+    </div>
+  </div>
+
+  <div class="modal" id="viewModal">
+    <div class="modal-content">
+      <span class="close-x" onclick="closeModal()">&times;</span>
+      <img id="modalImage" src="" alt="Product Image" />
+      <h3 id="modalName"></h3>
+      <p><b>Category:</b> <span id="modalCategory"></span></p>
+      <p><b>Supplier:</b> <span id="modalSupplier"></span></p>
+      <p><b>Price:</b> ₱<span id="modalPrice"></span></p>
+      <p><b>Availability:</b> <span id="modalAvailability"></span></p>
+      <p><b>Date Added:</b> <span id="modalDate"></span></p>
+
+      <div class="modal-buttons">
+        <button class="back-btn" onclick="closeModal()">Back</button>
+        <button class="edit-btn"><i class="fas fa-edit"></i> Edit</button>
+        <button class="delete-btn" id="deleteProductBtn"><i class="fas fa-trash"></i> Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const mobileSidebarToggle = document.getElementById("mobileSidebarToggle");
+    const sidebar = document.getElementById("sidebar");
+    const sidebarOverlay = document.getElementById("sidebarOverlay");
+    const body = document.body;
+    
+    const mobileProfileBtn = document.getElementById("mobileProfileBtn");
+    const mobileProfileDropdown = document.getElementById("mobileProfileDropdown");
+    const mobileMyProfileBtn = document.getElementById("mobileMyProfileBtn");
+    
+    const profileBtn = document.getElementById("profileBtn");
+    const profileDropdown = document.getElementById("profileDropdown");
+    const myProfileBtn = document.getElementById("myProfileBtn");
+
+    mobileSidebarToggle.addEventListener("click", () => {
+      if (window.innerWidth <= 768) {
+        sidebar.classList.add("active");
+        body.classList.add("sidebar-active");
+      }
+    });
+
+    sidebarOverlay.addEventListener("click", () => {
+      sidebar.classList.remove("active");
+      body.classList.remove("sidebar-active");
+    });
+
+    const menuLinks = document.querySelectorAll('.sidebar .menu a');
+    menuLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        if (window.innerWidth <= 768) {
+          sidebar.classList.remove("active");
+          body.classList.remove("sidebar-active");
+        }
+      });
+    });
+
+    mobileProfileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      mobileProfileDropdown.classList.toggle('show');
+    });
+
+    profileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      profileDropdown.classList.toggle('show');
+    });
+
+    document.addEventListener('click', () => {
+      mobileProfileDropdown.classList.remove('show');
+      profileDropdown.classList.remove('show');
+    });
+
+    mobileProfileDropdown.addEventListener('click', (e) => e.stopPropagation());
+    profileDropdown.addEventListener('click', (e) => e.stopPropagation());
+
+    mobileMyProfileBtn.addEventListener('click', () => {
+      window.location.href = 'admin-profile.html';
+      mobileProfileDropdown.classList.remove('show');
+    });
+
+    myProfileBtn.addEventListener('click', () => {
+      window.location.href = 'admin-profile.html';
+      profileDropdown.classList.remove('show');
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 768) {
+        sidebar.classList.remove("active");
+        body.classList.remove("sidebar-active");
+      }
+    });
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { 
+      getAuth, 
+      onAuthStateChanged 
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { getFirestore, collection, getDocs, doc, updateDoc, deleteDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDzCYriiINDxB0lTzkOR3_1po8QE3VgBi0",
+      authDomain: "findit-auth-cc584.firebaseapp.com",
+      projectId: "findit-auth-cc584",
+      storageBucket: "findit-auth-cc584.appspot.com",
+      messagingSenderId: "840740649159",
+      appId: "1:840740649159:web:7860da2f934b76587b26e2"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const tableBody = document.getElementById("productTableBody");
+    const searchInput = document.getElementById("searchInput");
+    const filterBtn = document.getElementById("filterBtn");
+    const filterContent = document.getElementById("filterContent");
+    const categoryOptions = document.getElementById("categoryOptions");
+    const supplierOptions = document.getElementById("supplierOptions");
+    const applyFiltersBtn = document.getElementById("applyFilters");
+    const clearFiltersBtn = document.getElementById("clearFilters");
+    const deleteProductBtn = document.getElementById("deleteProductBtn");
+    const downloadPDFBtn = document.getElementById("downloadPDF");
+    
+    const userGreeting = document.getElementById("userGreeting");
+    const userRole = document.getElementById("userRole");
+    const mobileUserGreeting = document.getElementById("mobileUserGreeting");
+    const mobileUserRole = document.getElementById("mobileUserRole");
+    
+    const categoryAll = document.getElementById("categoryAll");
+    const availabilityAll = document.getElementById("availabilityAll");
+    const supplierAll = document.getElementById("supplierAll");
+    
+    const prevPageBtn = document.getElementById("prevPage");
+    const nextPageBtn = document.getElementById("nextPage");
+    const pageInfo = document.getElementById("pageInfo");
+
+    let products = [];
+    let suppliersMap = {};
+    let currentFilters = { categories: [], availability: [], suppliers: [] };
+    let currentPage = 1;
+    const pageSize = 7;
+    let totalPages = 1;
+
+    async function loadUserProfile() {
+      try {
+        const user = auth.currentUser;
+        if (!user) return;
+
+        const userRef = doc(db, "users", user.uid);
+        const userSnap = await getDoc(userRef);
+        
+        if (userSnap.exists()) {
+          const userData = userSnap.data();
+          const firstName = userData.fullname ? userData.fullname.split(' ')[0] : 'Admin';
+
+          userGreeting.textContent = `Hi, ${firstName}`;
+          userRole.textContent = 'Admin';
+          mobileUserGreeting.textContent = `Hi, ${firstName}`;
+          mobileUserRole.textContent = 'Admin';
+
+          if (userData.profilePhoto && !userData.profilePhoto.includes('via.placeholder.com')) {
+            updateProfileIcons(userData.profilePhoto);
+          }
+        }
+      } catch (error) {
+        console.error("Error loading user profile:", error);
+      }
+    }
+
+    function updateProfileIcons(photoUrl) {
+      const desktopIcon = document.querySelector('.profile-btn i');
+      const mobileIcon = document.querySelector('.mobile-profile-btn i');
+      
+      [desktopIcon, mobileIcon].forEach(icon => {
+        if (icon && photoUrl && !photoUrl.includes('via.placeholder.com')) {
+          icon.className = '';
+          icon.style.backgroundImage = `url(${photoUrl})`;
+          icon.style.backgroundSize = 'cover';
+          icon.style.backgroundPosition = 'center';
+          icon.style.width = '32px';
+          icon.style.height = '32px';
+          icon.style.borderRadius = '50%';
+          icon.style.display = 'inline-block';
+        }
+      });
+    }
+
+    filterBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      filterContent.classList.toggle('show');
+    });
+
+    document.addEventListener('click', () => filterContent.classList.remove('show'));
+    filterContent.addEventListener('click', (e) => e.stopPropagation());
+
+    async function loadSuppliers() {
+      try {
+        const snapshot = await getDocs(collection(db, "users"));
+        suppliersMap = {};
+        snapshot.forEach(docu => {
+          const data = docu.data();
+          suppliersMap[docu.id] = data.fullname || data.name || data.storeName || data.businessName || "Unknown Supplier";
+        });
+      } catch (error) {
+        console.error("Error loading suppliers:", error);
+      }
+    }
+
+    async function loadProducts() {
+      try {
+        tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:30px;">Loading products...</td></tr>`;
+        await loadSuppliers();
+        
+        const snapshot = await getDocs(collection(db, "products"));
+        products = [];
+        
+        snapshot.forEach(docu => {
+          const data = docu.data();
+          const supplierName = suppliersMap[data.supplierId] || data.supplierName || "Unknown Supplier";
+          
+          if (supplierName === "Unknown Supplier") {
+            return;
+          }
+          
+          products.push({
+            id: docu.id,
+            name: data.name || "Unnamed Product",
+            category: data.category || "Uncategorized",
+            supplierName: supplierName,
+            price: data.price || 0,
+            availability: data.availability || "In Stock",
+            imageUrl: data.imageUrl || "https://via.placeholder.com/150",
+            createdAt: data.createdAt ? new Date(data.createdAt.seconds * 1000).toLocaleDateString() : "Unknown Date"
+          });
+        });
+        
+        populateFilterOptions();
+        updatePagination();
+        renderCurrentPage();
+        
+      } catch (error) {
+        console.error("Error loading products:", error);
+        tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:30px;color:red;">Error loading products</td></tr>`;
+      }
+    }
+
+    function populateFilterOptions() {
+      const categories = [...new Set(products.map(p => p.category))].filter(cat => cat && cat !== "Uncategorized");
+      categoryOptions.innerHTML = categories.map(cat => `
+        <div class="filter-option">
+          <input type="checkbox" id="cat-${cat.replace(/\s+/g, '-')}" value="${cat}">
+          <label for="cat-${cat.replace(/\s+/g, '-')}">${cat}</label>
+        </div>
+      `).join('');
+
+      const suppliers = [...new Set(products.map(p => p.supplierName))].filter(sup => sup && sup !== "Unknown Supplier");
+      supplierOptions.innerHTML = suppliers.map(sup => `
+        <div class="filter-option">
+          <input type="checkbox" id="sup-${sup.replace(/\s+/g, '-')}" value="${sup}">
+          <label for="sup-${sup.replace(/\s+/g, '-')}">${sup}</label>
+        </div>
+      `).join('');
+
+      setupCheckboxHandlers();
+    }
+
+    categoryAll.addEventListener('change', function() {
+      document.querySelectorAll('#categoryOptions input[type="checkbox"]').forEach(checkbox => checkbox.checked = this.checked);
+    });
+
+    availabilityAll.addEventListener('change', function() {
+      document.querySelectorAll('#availabilityOptions input[type="checkbox"]').forEach(checkbox => checkbox.checked = this.checked);
+    });
+
+    supplierAll.addEventListener('change', function() {
+      document.querySelectorAll('#supplierOptions input[type="checkbox"]').forEach(checkbox => checkbox.checked = this.checked);
+    });
+
+    function setupCheckboxHandlers() {
+      document.querySelectorAll('#categoryOptions input[type="checkbox"]').forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+          const allChecked = Array.from(document.querySelectorAll('#categoryOptions input[type="checkbox"]')).every(cb => cb.checked);
+          categoryAll.checked = allChecked;
+        });
+      });
+
+      document.querySelectorAll('#availabilityOptions input[type="checkbox"]').forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+          const allChecked = Array.from(document.querySelectorAll('#availabilityOptions input[type="checkbox"]')).every(cb => cb.checked);
+          availabilityAll.checked = allChecked;
+        });
+      });
+
+      document.querySelectorAll('#supplierOptions input[type="checkbox"]').forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+          const allChecked = Array.from(document.querySelectorAll('#supplierOptions input[type="checkbox"]')).every(cb => cb.checked);
+          supplierAll.checked = allChecked;
+        });
+      });
+    }
+
+    function updatePagination() {
+      const filtered = getFilteredProducts();
+      totalPages = Math.ceil(filtered.length / pageSize);
+      currentPage = Math.min(currentPage, totalPages);
+      if (totalPages === 0) currentPage = 1;
+      
+      prevPageBtn.disabled = currentPage === 1;
+      nextPageBtn.disabled = currentPage === totalPages || totalPages === 0;
+      pageInfo.textContent = `Page ${currentPage} of ${totalPages}`;
+    }
+
+    function getFilteredProducts() {
+      let filtered = [...products];
+      const searchTerm = searchInput.value.toLowerCase();
+      
+      if (searchTerm) {
+        filtered = filtered.filter(p =>
+          p.name.toLowerCase().includes(searchTerm) ||
+          p.category.toLowerCase().includes(searchTerm) ||
+          p.supplierName.toLowerCase().includes(searchTerm)
+        );
+      }
+      
+      if (currentFilters.categories.length > 0) {
+        filtered = filtered.filter(p => currentFilters.categories.includes(p.category));
+      }
+      
+      if (currentFilters.availability.length > 0) {
+        filtered = filtered.filter(p => currentFilters.availability.includes(p.availability));
+      }
+      
+      if (currentFilters.suppliers.length > 0) {
+        filtered = filtered.filter(p => currentFilters.suppliers.includes(p.supplierName));
+      }
+      
+      return filtered;
+    }
+
+    function renderCurrentPage() {
+      const filtered = getFilteredProducts();
+      const startIndex = (currentPage - 1) * pageSize;
+      const endIndex = Math.min(startIndex + pageSize, filtered.length);
+      const currentPageProducts = filtered.slice(startIndex, endIndex);
+
+      if (currentPageProducts.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:30px;">No products found</td></tr>`;
+        return;
+      }
+
+      tableBody.innerHTML = currentPageProducts.map(p => {
+        const statusClass = p.availability.replace(/\s+/g, '-');
+        return `
+        <tr>
+          <td>${p.name}</td>
+          <td>${p.category}</td>
+          <td>${p.supplierName}</td>
+          <td>₱${p.price}</td>
+          <td><span class="status-text ${statusClass}">${p.availability}</span></td>
+          <td><button class="btn view-btn" onclick="openModal('${p.id}')">View</button></td>
+        </tr>
+      `}).join("");
+    }
+
+    applyFiltersBtn.addEventListener('click', () => {
+      currentFilters.categories = categoryAll.checked ? [] : 
+        Array.from(document.querySelectorAll('#categoryOptions input:checked')).map(cb => cb.value);
+      
+      currentFilters.availability = availabilityAll.checked ? [] : 
+        Array.from(document.querySelectorAll('#availabilityOptions input:checked')).map(cb => cb.value);
+      
+      currentFilters.suppliers = supplierAll.checked ? [] : 
+        Array.from(document.querySelectorAll('#supplierOptions input:checked')).map(cb => cb.value);
+      
+      currentPage = 1;
+      updatePagination();
+      renderCurrentPage();
+      filterContent.classList.remove('show');
+    });
+
+    clearFiltersBtn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-content input[type="checkbox"]').forEach(checkbox => checkbox.checked = false);
+      currentFilters = { categories: [], availability: [], suppliers: [] };
+      searchInput.value = '';
+      currentPage = 1;
+      updatePagination();
+      renderCurrentPage();
+      filterContent.classList.remove('show');
+    });
+
+    function goToPage(page) {
+      currentPage = page;
+      updatePagination();
+      renderCurrentPage();
+    }
+
+    function goToPrevPage() { goToPage(currentPage - 1); }
+    function goToNextPage() { goToPage(currentPage + 1); }
+
+    searchInput.addEventListener("input", () => {
+      currentPage = 1;
+      updatePagination();
+      renderCurrentPage();
+    });
+
+    let currentProductId = null;
+    let editing = false;
+
+    window.openModal = function(productId) {
+      const product = products.find(p => p.id === productId);
+      if (!product) return;
+
+      currentProductId = productId;
+      document.getElementById("modalImage").src = product.imageUrl;
+      document.getElementById("modalName").innerHTML = `<input id="editName" value="${product.name}" disabled>`;
+      document.getElementById("modalCategory").innerHTML = `<input id="editCategory" value="${product.category}" disabled>`;
+      document.getElementById("modalSupplier").innerText = product.supplierName;
+      document.getElementById("modalPrice").innerHTML = `<input id="editPrice" value="${product.price}" disabled>`;
+      document.getElementById("modalAvailability").innerHTML = `<select id="editAvailability" disabled>
+          <option ${product.availability === "In Stock" ? "selected" : ""}>In Stock</option>
+          <option ${product.availability === "Out of Stock" ? "selected" : ""}>Out of Stock</option>
+        </select>`;
+      document.getElementById("modalDate").textContent = product.createdAt;
+      
+      document.querySelector(".edit-btn").innerHTML = `<i class="fas fa-edit"></i> Edit`;
+      editing = false;
+      document.getElementById("viewModal").style.display = "flex";
+    };
+
+    document.querySelector(".edit-btn").addEventListener("click", async () => {
+      if (!currentProductId) return;
+      const btn = document.querySelector(".edit-btn");
+      
+      if (!editing) {
+        document.querySelectorAll("#viewModal input, #viewModal select").forEach(e => e.disabled = false);
+        editing = true;
+        btn.innerHTML = `<i class="fas fa-save"></i> Save`;
+      } else {
+        const data = {
+          name: document.getElementById("editName").value.trim(),
+          category: document.getElementById("editCategory").value.trim(),
+          price: parseFloat(document.getElementById("editPrice").value),
+          availability: document.getElementById("editAvailability").value,
+        };
+        
+        try {
+          await updateDoc(doc(db, "products", currentProductId), data);
+          alert("Product updated successfully!");
+          document.getElementById("viewModal").style.display = "none";
+          loadProducts();
+        } catch (error) {
+          alert("Update failed.");
+        }
+      }
+    });
+
+    deleteProductBtn.addEventListener("click", async () => {
+      if (!currentProductId) return;
+      
+      if (confirm("Are you sure you want to delete this product?")) {
+        try {
+          await deleteDoc(doc(db, "products", currentProductId));
+          alert("Product deleted successfully!");
+          document.getElementById("viewModal").style.display = "none";
+          loadProducts();
+        } catch (error) {
+          alert("Delete failed.");
+        }
+      }
+    });
+
+    function downloadPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      
+      const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+      const userName = currentUser.fullname || 'Admin User';
+      const pageWidth = doc.internal.pageSize.getWidth();
+      
+      const logoUrl = 'assets/images/Minimalist_color_Canva-removebg-preview.png';
+      const logoWidth = 25;
+      const logoHeight = 27;
+      const logoX = (pageWidth - logoWidth) / 2;
+      const logoY = 10;
+      
+      doc.addImage(logoUrl, 'PNG', logoX, logoY, logoWidth, logoHeight);
+      
+      doc.setFontSize(16);
+      doc.setFont(undefined, 'bold');
+      doc.setTextColor(47, 141, 70);
+      doc.text('Product Oversight Report', 14, logoY + logoHeight + 15);
+      
+      doc.setFontSize(9);
+      doc.setFont(undefined, 'normal');
+      doc.setTextColor(0, 0, 0);
+      const currentDate = new Date();
+      
+      doc.text(`Generated on: ${currentDate.toLocaleString()}`, 14, logoY + logoHeight + 22);
+      doc.text(`Generated by: ${userName}`, 14, logoY + logoHeight + 27);
+      doc.text(`Filter: ${getCurrentFilterText()}`, 14, logoY + logoHeight + 32);
+      if (searchInput.value) {
+        doc.text(`Search: ${searchInput.value}`, 14, logoY + logoHeight + 37);
+      }
+      
+      doc.setDrawColor(200, 200, 200);
+      const lineY = searchInput.value ? logoY + logoHeight + 42 : logoY + logoHeight + 37;
+      doc.line(14, lineY, pageWidth - 14, lineY);
+      
+      const firstPageStartY = lineY + 10;
+
+      const headers = [['Product Name', 'Category', 'Supplier', 'Price', 'Status']];
+      
+      let filtered = getFilteredProducts();
+      
+      filtered.sort((a, b) => a.name.localeCompare(b.name));
+      
+      const data = filtered.map(product => [
+        product.name,
+        product.category,
+        product.supplierName,
+               'PHP ' + product.price.toFixed(2),
+        product.availability
+      ]);
+      
+      doc.autoTable({
+        head: headers,
+        body: data,
+        startY: firstPageStartY,
+        styles: { fontSize: 8, cellPadding: 3 },
+        headStyles: {
+          fillColor: [47, 141, 70],
+          textColor: 255,
+          fontStyle: 'bold'
+        },
+        alternateRowStyles: {
+          fillColor: [240, 240, 240]
+        }
+      });
+
+      const fileName = `product_oversight_report_${currentDate.toISOString().split('T')[0]}.pdf`;
+      doc.save(fileName);
+    }
+
+    function getCurrentFilterText() {
+      const filters = [];
+      if (currentFilters.categories.length > 0) filters.push(`Categories: ${currentFilters.categories.join(', ')}`);
+      if (currentFilters.availability.length > 0) filters.push(`Availability: ${currentFilters.availability.join(', ')}`);
+      if (currentFilters.suppliers.length > 0) filters.push(`Suppliers: ${currentFilters.suppliers.join(', ')}`);
+      return filters.length > 0 ? filters.join(' | ') : 'All Products';
+    }
+
+    downloadPDFBtn.addEventListener("click", downloadPDF);
+    prevPageBtn.addEventListener("click", goToPrevPage);
+    nextPageBtn.addEventListener("click", goToNextPage);
+
+    window.closeModal = () => document.getElementById("viewModal").style.display = "none";
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        loadUserProfile();
+        loadProducts();
+      }
+    });
+  </script>
+</body>
+</html>

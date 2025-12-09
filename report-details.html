@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindIt Admin | Complaints Details</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script type="module" src="logout.js"></script>
+  <style>
+    .report-details-page .main-content {
+      padding: 30px;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .back-btn-simple {
+      background: #6c757d;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .back-btn-simple:hover {
+      background: #5a6268;
+      transform: translateY(-1px);
+    }
+
+    .report-card {
+      background: #fff;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      margin-bottom: 25px;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .report-card h2 {
+      color: var(--green);
+      margin-bottom: 30px;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 15px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 30px;
+      margin-bottom: 30px;
+    }
+
+    .info-item {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .info-label {
+      font-weight: 600;
+      color: #666;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .info-value {
+      font-size: 16px;
+      color: #333;
+      padding: 12px 15px;
+      background: #f8f9fa;
+      border-radius: 6px;
+    }
+
+    .description-section {
+      margin: 30px 0;
+      padding: 25px;
+      background: var(--light-green);
+      border-radius: 8px;
+    }
+
+    .description-section .info-label {
+      margin-bottom: 15px;
+      font-size: 16px;
+    }
+
+    .description-text {
+      line-height: 1.6;
+      color: #444;
+      font-size: 15px;
+      padding: 15px;
+      background: white;
+      border-radius: 6px;
+    }
+
+    .status-container {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin: 30px 0;
+      padding: 25px;
+      background: #f8f9fa;
+      border-radius: 8px;
+    }
+
+    .status-label {
+      font-weight: 600;
+      color: #666;
+      font-size: 16px;
+    }
+
+    .status-badge {
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 14px;
+      color: white;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-Pending { 
+      background: #b88200; 
+    }
+    .status-Reviewed { 
+      background: #1a73e8; 
+    }
+    .status-Resolved { 
+      background: #2e7d32; 
+    }
+
+    .action-buttons {
+      display: flex;
+      justify-content: center;
+      margin-top: 40px;
+      padding-top: 30px;
+    }
+
+    .btn { 
+      padding: 14px 28px; 
+      border: none; 
+      border-radius: 8px; 
+      cursor: pointer; 
+      font-size: 16px; 
+      font-weight: 600; 
+      transition: all 0.3s; 
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 200px;
+      justify-content: center;
+    }
+
+    .btn-next { 
+      background: var(--green); 
+      color: white; 
+    }
+    .btn-next:hover { 
+      background: var(--dark-green); 
+      transform: translateY(-2px); 
+      box-shadow: 0 6px 15px rgba(47, 141, 70, 0.3);
+    }
+
+    .status-progress {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 40px 0;
+      position: relative;
+      padding: 0 50px;
+    }
+
+    .status-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      z-index: 2;
+      flex: 1;
+    }
+
+    .step-circle {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      color: white;
+      background: #dee2e6;
+      transition: all 0.3s;
+      font-size: 18px;
+    }
+
+    .step-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #6c757d;
+      text-align: center;
+    }
+
+    .status-progress::before {
+      content: '';
+      position: absolute;
+      top: 25px;
+      left: 100px;
+      right: 100px;
+      height: 4px;
+      background: #dee2e6;
+      z-index: 1;
+    }
+
+    .step-active .step-circle {
+      background: var(--green);
+      transform: scale(1.1);
+      box-shadow: 0 4px 12px rgba(47, 141, 70, 0.3);
+    }
+
+    .step-active .step-label {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .step-completed .step-circle {
+      background: var(--green);
+      box-shadow: 0 4px 12px rgba(47, 141, 70, 0.3);
+    }
+
+    @media (max-width: 1200px) {
+      .report-card {
+        max-width: 1000px;
+        padding: 35px;
+      }
+      
+      .info-grid {
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 25px;
+      }
+    }
+
+    @media (max-width: 992px) {
+      .report-card {
+        max-width: 900px;
+        padding: 30px;
+      }
+      
+      .info-grid {
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+      }
+      
+      .status-progress {
+        padding: 0 30px;
+      }
+      
+      .status-progress::before {
+        left: 80px;
+        right: 80px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .report-details-page .main-content {
+        padding: 20px 15px;
+      }
+
+      .report-card {
+        padding: 25px 20px;
+        max-width: 100%;
+        margin: 0;
+        border-radius: 10px;
+      }
+
+      .report-card h2 {
+        font-size: 18px;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+      }
+
+      .info-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+
+      .info-item {
+        gap: 6px;
+      }
+
+      .info-label {
+        font-size: 12px;
+        letter-spacing: 0.3px;
+      }
+
+      .info-value {
+        font-size: 14px;
+        padding: 10px 12px;
+      }
+
+      .description-section {
+        padding: 18px;
+        margin: 20px 0;
+      }
+
+      .description-section .info-label {
+        font-size: 14px;
+        margin-bottom: 10px;
+      }
+
+      .description-text {
+        font-size: 14px;
+        padding: 12px;
+        line-height: 1.5;
+      }
+
+      .status-container {
+        padding: 18px;
+        margin: 20px 0;
+        flex-direction: column;
+        gap: 10px;
+        align-items: flex-start;
+      }
+
+      .status-label {
+        font-size: 14px;
+      }
+
+      .status-badge {
+        padding: 8px 16px;
+        font-size: 13px;
+      }
+
+      .status-progress {
+        margin: 25px 0;
+        gap: 20px;
+        padding: 0;
+      }
+
+      .status-step {
+        gap: 8px;
+      }
+
+      .step-circle {
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+      }
+
+      .step-label {
+        font-size: 12px;
+      }
+
+      .action-buttons {
+        margin-top: 25px;
+        padding-top: 20px;
+      }
+
+      .btn {
+        padding: 12px 20px;
+        font-size: 14px;
+        min-width: 160px;
+        gap: 8px;
+      }
+
+      .page-header {
+        margin-bottom: 20px;
+      }
+
+      .back-btn-simple {
+        padding: 8px 16px;
+        font-size: 14px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .report-details-page .main-content {
+        padding: 15px 12px;
+      }
+
+      .report-card {
+        padding: 20px 16px;
+        border-radius: 8px;
+      }
+
+      .report-card h2 {
+        font-size: 16px;
+        margin-bottom: 15px;
+      }
+
+      .info-grid {
+        gap: 12px;
+      }
+
+      .info-value {
+        padding: 8px 10px;
+        font-size: 13px;
+      }
+
+      .description-section {
+        padding: 15px;
+        margin: 15px 0;
+      }
+
+      .description-text {
+        padding: 10px;
+        font-size: 13px;
+      }
+
+      .status-container {
+        padding: 15px;
+        margin: 15px 0;
+      }
+
+      .status-badge {
+        padding: 6px 12px;
+        font-size: 12px;
+      }
+
+      .status-progress {
+        margin: 20px 0;
+        gap: 15px;
+      }
+
+      .step-circle {
+        width: 35px;
+        height: 35px;
+        font-size: 14px;
+      }
+
+      .step-label {
+        font-size: 11px;
+      }
+
+      .action-buttons {
+        margin-top: 20px;
+        padding-top: 15px;
+      }
+
+      .btn {
+        padding: 10px 16px;
+        font-size: 13px;
+        min-width: 140px;
+        width: 100%;
+      }
+
+      .back-btn-simple {
+        padding: 6px 12px;
+        font-size: 13px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .report-details-page .main-content {
+        padding: 12px 10px;
+      }
+
+      .report-card {
+        padding: 18px 14px;
+        border-radius: 8px;
+      }
+
+      .info-value {
+        font-size: 12px;
+        padding: 6px 8px;
+      }
+
+      .description-text {
+        font-size: 12px;
+      }
+
+      .step-circle {
+        width: 30px;
+        height: 30px;
+        font-size: 12px;
+      }
+
+      .step-label {
+        font-size: 10px;
+      }
+
+      .btn {
+        padding: 8px 14px;
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body class="report-details-page">
+  <div class="mobile-navbar">
+    <div class="nav-content">
+      <button class="sidebar-toggle" id="mobileSidebarToggle">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <div class="mobile-profile-section">
+        <button class="mobile-profile-btn" id="mobileProfileBtn">
+          <i class="fas fa-user-circle"></i>
+        </button>
+        <div class="mobile-profile-dropdown" id="mobileProfileDropdown">
+          <div class="user-info">
+            <div class="greeting" id="mobileUserGreeting">Hi, Admin</div>
+            <div class="role" id="mobileUserRole">Admin</div>
+          </div>
+          <button class="dropdown-item" id="mobileMyProfileBtn">
+            <i class="fas fa-user"></i> My Profile
+          </button>
+          <button class="dropdown-item" id="mobileLogoutBtn">
+            <i class="fas fa-sign-out-alt"></i> Log Out
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="sidebar" id="sidebar">
+    <div class="logo">
+      <img src="assets/images/Minimalist_color_Canva-removebg-preview.png" alt="FindIt Logo" />
+    </div>
+    <div class="menu">
+      <a href="admin-dashboard.html"><i class="fas fa-chart-line"></i> Dashboard</a>
+      <a href="admin-user-management.html"><i class="fas fa-users"></i> User Management</a>
+      <a href="admin-monitor-products.html"><i class="fas fa-boxes"></i> Product Oversight</a>
+      <a href="admin-reports.html" class="active"><i class="fas fa-file-alt"></i> Complaints</a>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="header">
+      <div class="profile-section">
+        <button class="profile-btn" id="profileBtn">
+          <i class="fas fa-user-circle"></i>
+        </button>
+        <div class="profile-dropdown" id="profileDropdown">
+          <div class="user-info">
+            <div class="greeting" id="userGreeting">Hi, Admin</div>
+            <div class="role" id="userRole">Admin</div>
+          </div>
+          <button class="dropdown-item" id="myProfileBtn">
+            <i class="fas fa-user"></i> My Profile
+          </button>
+          <button class="dropdown-item" id="logoutBtn">
+            <i class="fas fa-sign-out-alt"></i> Log Out
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-header">
+      <button class="back-btn-simple" onclick="window.history.back()">
+        Back
+      </button>
+    </div>
+
+    <div class="report-card">
+      <h2>Report Information</h2>
+      
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label">Report ID</span>
+          <span class="info-value" id="reportTitle">Loading...</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Reporter</span>
+          <span class="info-value" id="reporter">Loading...</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Reported User</span>
+          <span class="info-value" id="reportedUser">Loading...</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Category</span>
+          <span class="info-value" id="category">Loading...</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Date Reported</span>
+          <span class="info-value" id="date">Loading...</span>
+        </div>
+      </div>
+
+      <div class="description-section">
+        <div class="info-label">Description</div>
+        <div class="description-text" id="description">Loading...</div>
+      </div>
+
+      <div class="status-progress" id="statusProgress">
+        <div class="status-step step-completed" id="stepPending">
+          <div class="step-circle"><i class="fas fa-clock"></i></div>
+          <div class="step-label">Pending</div>
+        </div>
+        <div class="status-step" id="stepReviewed">
+          <div class="step-circle"><i class="fas fa-eye"></i></div>
+          <div class="step-label">Reviewed</div>
+        </div>
+        <div class="status-step" id="stepResolved">
+          <div class="step-circle"><i class="fas fa-check"></i></div>
+          <div class="step-label">Resolved</div>
+        </div>
+      </div>
+
+      <div class="status-container">
+        <span class="status-label">Current Status:</span>
+        <span class="status-badge status-Pending" id="status">Pending</span>
+      </div>
+
+      <div class="action-buttons">
+        <button class="btn btn-next" id="nextStatusBtn">
+          Update Status <i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const mobileSidebarToggle = document.getElementById("mobileSidebarToggle");
+    const sidebar = document.getElementById("sidebar");
+    const sidebarOverlay = document.getElementById("sidebarOverlay");
+    
+    const mobileProfileBtn = document.getElementById("mobileProfileBtn");
+    const mobileProfileDropdown = document.getElementById("mobileProfileDropdown");
+    const mobileMyProfileBtn = document.getElementById("mobileMyProfileBtn");
+    
+    const profileBtn = document.getElementById("profileBtn");
+    const profileDropdown = document.getElementById("profileDropdown");
+    const myProfileBtn = document.getElementById("myProfileBtn");
+
+    mobileSidebarToggle.addEventListener("click", () => {
+      if (window.innerWidth <= 768) {
+        sidebar.classList.add("active");
+        document.body.classList.add("sidebar-active");
+      }
+    });
+
+    sidebarOverlay.addEventListener("click", () => {
+      sidebar.classList.remove("active");
+      document.body.classList.remove("sidebar-active");
+    });
+
+    mobileProfileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      mobileProfileDropdown.classList.toggle('show');
+    });
+
+    profileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      profileDropdown.classList.toggle('show');
+    });
+
+    document.addEventListener('click', () => {
+      mobileProfileDropdown.classList.remove('show');
+      profileDropdown.classList.remove('show');
+    });
+
+    mobileMyProfileBtn.addEventListener('click', () => {
+      window.location.href = 'admin-profile.html';
+      mobileProfileDropdown.classList.remove('show');
+    });
+
+    myProfileBtn.addEventListener('click', () => {
+      window.location.href = 'admin-profile.html';
+      profileDropdown.classList.remove('show');
+    });
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { 
+      getAuth, 
+      onAuthStateChanged 
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { 
+      getFirestore, doc, getDoc, updateDoc 
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDzCYriiINDxB0lTzkOR3_1po8QE3VgBi0",
+      authDomain: "findit-auth-cc584.firebaseapp.com",
+      projectId: "findit-auth-cc584",
+      storageBucket: "findit-auth-cc584.appspot.com",
+      messagingSenderId: "840740649159",
+      appId: "1:840740649159:web:7860da2f934b76587b26e2"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    async function loadUserProfile() {
+      try {
+        const user = auth.currentUser;
+        if (!user) return;
+
+        const userRef = doc(db, "users", user.uid);
+        const userSnap = await getDoc(userRef);
+        
+        if (userSnap.exists()) {
+          const userData = userSnap.data();
+          const firstName = userData.fullname ? userData.fullname.split(' ')[0] : 'Admin';
+
+          document.getElementById("userGreeting").textContent = `Hi, ${firstName}`;
+          document.getElementById("mobileUserGreeting").textContent = `Hi, ${firstName}`;
+          
+          if (userData.profilePhoto && !userData.profilePhoto.includes('via.placeholder.com')) {
+            updateProfileIcons(userData.profilePhoto);
+          }
+        }
+      } catch (error) {
+        console.error("Error loading profile:", error);
+      }
+    }
+
+    function updateProfileIcons(photoUrl) {
+      const desktopIcon = document.querySelector('.profile-btn i');
+      const mobileIcon = document.querySelector('.mobile-profile-btn i');
+      
+      [desktopIcon, mobileIcon].forEach(icon => {
+        if (icon && photoUrl && !photoUrl.includes('via.placeholder.com')) {
+          icon.className = '';
+          icon.style.backgroundImage = `url(${photoUrl})`;
+          icon.style.backgroundSize = 'cover';
+          icon.style.backgroundPosition = 'center';
+          icon.style.width = '32px';
+          icon.style.height = '32px';
+          icon.style.borderRadius = '50%';
+          icon.style.display = 'inline-block';
+        }
+      });
+    }
+
+    async function getUserDisplayName(userId) {
+      if (!userId) return "—";
+      try {
+        const userRef = doc(db, "users", userId);
+        const userSnap = await getDoc(userRef);
+        if (userSnap.exists()) {
+          const userData = userSnap.data();
+          return userData.fullname || userData.name || userData.displayName || userData.username || userData.email || userId;
+        }
+      } catch (error) {
+        console.warn("Error fetching user:", error);
+      }
+      return userId;
+    }
+
+    function updateStatusProgress(currentStatus) {
+      const statusOrder = ["Pending", "Reviewed", "Resolved"];
+      const currentIndex = statusOrder.indexOf(currentStatus);
+      
+      document.querySelectorAll('.status-step').forEach(step => {
+        step.classList.remove('step-active', 'step-completed');
+      });
+      
+      statusOrder.forEach((status, index) => {
+        const stepElement = document.getElementById(`step${status}`);
+        if (stepElement) {
+          if (index < currentIndex) {
+            stepElement.classList.add('step-completed');
+          } else if (index === currentIndex) {
+            stepElement.classList.add('step-active');
+          }
+        }
+      });
+    }
+
+    async function loadReport() {
+      const id = localStorage.getItem("selectedReportId");
+      if (!id) {
+        alert("No report selected. Redirecting to reports.");
+        window.location.href = "admin-reports.html";
+        return;
+      }
+
+      try {
+        const ref = doc(db, "reports", id);
+        const snap = await getDoc(ref);
+        
+        if (!snap.exists()) {
+          alert("Report not found.");
+          window.location.href = "admin-reports.html";
+          return;
+        }
+
+        const r = snap.data();
+        const reporterName = await getUserDisplayName(r.reporterId);
+        const supplierName = await getUserDisplayName(r.supplierId);
+
+        document.getElementById("reportTitle").textContent = `Report #${id}`;
+        document.getElementById("reporter").textContent = reporterName;
+        document.getElementById("reportedUser").textContent = supplierName;
+        document.getElementById("category").textContent = r.category || "—";
+        document.getElementById("description").textContent = r.description || "No description provided.";
+        document.getElementById("date").textContent = r.date ? new Date(r.date).toLocaleDateString() : "—";
+        
+        const currentStatus = r.status || "Pending";
+        document.getElementById("status").textContent = currentStatus;
+        document.getElementById("status").className = `status-badge status-${currentStatus}`;
+        
+        updateStatusProgress(currentStatus);
+
+        document.getElementById("nextStatusBtn").addEventListener("click", async () => {
+          const statusOrder = ["Pending", "Reviewed", "Resolved"];
+          const current = r.status || "Pending";
+          const currentIndex = statusOrder.indexOf(current);
+          
+          if (currentIndex < statusOrder.length - 1) {
+            const nextStatus = statusOrder[currentIndex + 1];
+            
+            try {
+              await updateDoc(ref, { status: nextStatus });
+              
+              r.status = nextStatus;
+              
+              document.getElementById("status").textContent = nextStatus;
+              document.getElementById("status").className = `status-badge status-${nextStatus}`;
+              updateStatusProgress(nextStatus);
+              
+              Swal.fire({
+                icon: 'success',
+                title: 'Status Updated',
+                text: `Report status has been changed to ${nextStatus}`,
+                confirmButtonColor: '#2f8d46'
+              });
+              
+            } catch (error) {
+              console.error("Error updating status:", error);
+              Swal.fire({
+                icon: 'error',
+                title: 'Update Failed',
+                text: 'Failed to update report status. Please try again.',
+                confirmButtonColor: '#dc3545'
+              });
+            }
+          } else {
+            Swal.fire({
+              icon: 'info',
+              title: 'Maximum Status Reached',
+              text: 'This report is already resolved and cannot be updated further.',
+              confirmButtonColor: '#2f8d46'
+            });
+          }
+        });
+        
+      } catch (error) {
+        console.error("Error loading report:", error);
+        Swal.fire({
+          icon: 'error',
+          title: 'Load Failed',
+          text: 'Failed to load report details. Please try again.',
+          confirmButtonColor: '#dc3545'
+        });
+      }
+    }
+
+    // Initialize
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        loadUserProfile();
+        loadReport();
+      }
+    });
+  </script>
+</body>
+</html>

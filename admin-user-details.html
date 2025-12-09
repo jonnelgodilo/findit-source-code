@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindIt | User Details</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script type="module" src="logout.js"></script>
+  <style>
+    .user-info-card {
+      background: #fff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      margin-bottom: 25px;
+    }
+
+    .user-info-card h2 {
+      color: var(--green);
+      margin-bottom: 20px;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .info-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .info-label {
+      font-weight: 600;
+      color: #666;
+      font-size: 14px;
+    }
+
+    .info-value {
+      font-size: 16px;
+      color: #333;
+    }
+
+    .status-text {
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .status-pending { color: #b88200; }
+    .status-verified { color: #2e7d32; }
+    .status-rejected { color: #b02a37; }
+    .status-inactive { color: #6c757d; }
+
+    .documents-section {
+      background: #fff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      margin-bottom: 25px;
+    }
+
+    .documents-section h2 {
+      color: var(--green);
+      margin-bottom: 20px;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .documents-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 25px;
+    }
+
+    .document-card {
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      transition: all 0.3s;
+    }
+
+    .document-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+    }
+
+    .document-card h3 {
+      color: var(--green);
+      margin-bottom: 15px;
+      font-size: 16px;
+    }
+
+    .document-preview {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      margin-bottom: 15px;
+      background: #f8f9fa;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .document-preview:hover {
+      transform: scale(1.03);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    .document-link {
+      display: inline-block;
+      background: var(--green);
+      color: white;
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+
+    .document-link:hover {
+      background: var(--dark-green);
+      transform: translateY(-1px);
+    }
+
+    .action-buttons {
+      background: #fff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+
+    .action-buttons h2 {
+      color: var(--green);
+      margin-bottom: 20px;
+      font-size: 20px;
+      text-align: center;
+    }
+
+    .btn { 
+      padding: 12px 20px; 
+      border: none; 
+      border-radius: 8px; 
+      cursor: pointer; 
+      font-size: 15px; 
+      font-weight: 600; 
+      transition: all 0.3s; 
+      margin: 5px;
+      min-width: 150px;
+      width: auto;
+      display: inline-block;
+    }
+    
+    .approve-btn { 
+      background: #28a745; 
+      color: white; 
+    }
+    .approve-btn:hover { 
+      background: #218838; 
+      transform: translateY(-2px); 
+    }
+    .reject-btn { 
+      background: #dc3545; 
+      color: white; 
+    }
+    .reject-btn:hover { 
+      background: #c82333; 
+      transform: translateY(-2px); 
+    }
+    .deactivate-btn { 
+      background: #6c757d; 
+      color: white; 
+    }
+    .deactivate-btn:hover { 
+      background: #5c636a; 
+      transform: translateY(-2px); 
+    }
+    .delete-btn { 
+      background: #dc3545; 
+      color: white; 
+    }
+    .delete-btn:hover { 
+      background: #c82333; 
+      transform: translateY(-2px); 
+    }
+    .activate-btn { 
+      background: #0d6efd; 
+      color: white; 
+    }
+    .activate-btn:hover { 
+      background: #0b5ed7; 
+      transform: translateY(-2px); 
+    }
+
+    .status-result {
+      text-align: center;
+      margin: 20px 0;
+      padding: 0;
+    }
+
+    .status-icon {
+      font-size: 48px;
+      margin-bottom: 15px;
+      animation: fadeInUp 0.6s ease;
+    }
+
+    .status-approved { 
+      color: #28a745; 
+      text-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+    }
+    .status-rejected { 
+      color: #dc3545; 
+      text-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+    }
+
+    .status-message {
+      font-size: 16px;
+      color: #666;
+      margin-bottom: 20px;
+      font-weight: 500;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 2000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.95);
+      animation: fadeIn 0.3s ease;
+    }
+
+    .modal-content {
+      margin: auto;
+      display: block;
+      width: 90%;
+      max-width: 900px;
+      max-height: 85vh;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    #modalCaption {
+      margin: auto;
+      display: block;
+      width: 90%;
+      max-width: 900px;
+      text-align: center;
+      color: #fff;
+      padding: 10px 0;
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 16px;
+      background: rgba(0,0,0,0.7);
+      border-radius: 6px;
+    }
+
+    .close {
+      position: absolute;
+      top: 25px;
+      right: 35px;
+      color: #f1f1f1;
+      font-size: 45px;
+      font-weight: bold;
+      cursor: pointer;
+      z-index: 2001;
+      transition: 0.3s;
+      background: rgba(0,0,0,0.5);
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .close:hover {
+      color: #bbb;
+      background: rgba(0,0,0,0.7);
+      transform: scale(1.1);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .back-btn-simple {
+      background: #6c757d;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 120px;
+      width: auto;
+    }
+
+    .back-btn-simple:hover {
+      background: #5a6268;
+      transform: translateY(-1px);
+    }
+
+    .edit-info-btn {
+      background: #0d6efd;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+      font-size: 15px;
+      margin: 10px;
+      min-width: 150px;
+      width: auto;
+    }
+    
+    .edit-info-btn:hover {
+      background: #0b5ed7;
+      transform: translateY(-2px);
+    }
+
+    .edit-modal {
+      display: none;
+      position: fixed;
+      z-index: 2002;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      animation: fadeIn 0.3s ease;
+    }
+
+    .edit-modal-content {
+      background-color: #fefefe;
+      margin: 5% auto;
+      padding: 30px;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 500px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      animation: slideIn 0.3s ease;
+    }
+
+    .edit-modal-content h3 {
+      color: var(--green);
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #555;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px 15px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 15px;
+      transition: border-color 0.3s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--green);
+      box-shadow: 0 0 0 2px rgba(47, 141, 70, 0.1);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 15px;
+      margin-top: 25px;
+    }
+
+    .modal-actions button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+      min-width: 100px;
+      width: auto;
+    }
+
+    .btn-cancel {
+      background: #6c757d;
+      color: white;
+    }
+
+    .btn-cancel:hover {
+      background: #5a6268;
+    }
+
+    .btn-save {
+      background: var(--green);
+      color: white;
+    }
+
+    .btn-save:hover {
+      background: var(--dark-green);
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateY(-50px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+
+    @media (max-width: 768px) {
+      .documents-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .action-buttons {
+        text-align: center;
+        padding: 20px 15px;
+      }
+      
+      .btn {
+        display: inline-block;
+        width: auto !important;
+        min-width: 140px !important;
+        margin: 6px;
+        padding: 10px 16px;
+        font-size: 14px;
+        white-space: nowrap;
+      }
+
+      #actionButtonsContainer {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+      }
+      
+      .edit-info-btn {
+        display: inline-block;
+        width: auto !important;
+        min-width: 140px !important;
+        margin: 10px auto;
+        padding: 10px 16px;
+      }
+      
+      .modal-content {
+        width: 95%;
+        max-width: 95%;
+      }
+
+      .close {
+        top: 15px;
+        right: 20px;
+        font-size: 35px;
+      }
+
+      .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .back-btn-simple {
+        align-self: flex-start;
+        min-width: 100px;
+        padding: 8px 16px;
+      }
+
+      .edit-modal-content {
+        margin: 10% auto;
+        width: 95%;
+        padding: 20px;
+      }
+
+      .modal-actions {
+        flex-direction: row;
+        justify-content: center;
+      }
+
+      .modal-actions button {
+        min-width: 80px;
+        padding: 8px 16px;
+      }
+
+      @media (max-width: 480px) {
+        .btn {
+          min-width: 130px !important;
+          padding: 9px 14px;
+          font-size: 13px;
+          margin: 4px;
+        }
+        
+        .edit-info-btn {
+          min-width: 130px !important;
+          padding: 9px 14px;
+        }
+        
+        #actionButtonsContainer {
+          gap: 6px;
+        }
+        
+        .back-btn-simple {
+          min-width: 90px;
+          padding: 7px 14px;
+          font-size: 14px;
+        }
+      }
+      
+      @media (max-width: 360px) {
+        .btn {
+          min-width: 120px !important;
+          padding: 8px 12px;
+          font-size: 12px;
+        }
+        
+        .edit-info-btn {
+          min-width: 120px !important;
+          padding: 8px 12px;
+        }
+        
+        #actionButtonsContainer {
+          gap: 4px;
+        }
+      }
+    }
+
+    @media (min-width: 769px) {
+      #actionButtonsContainer {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+      }
+      
+      .edit-info-btn {
+        display: block;
+        margin: 0 auto 25px auto;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="mobile-navbar">
+    <div class="nav-content">
+      <button class="sidebar-toggle" id="mobileSidebarToggle">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <div class="nav-title"></div>
+      <div class="mobile-profile-section">
+        <button class="mobile-profile-btn" id="mobileProfileBtn">
+          <i class="fas fa-user-circle"></i>
+        </button>
+        <div class="mobile-profile-dropdown" id="mobileProfileDropdown">
+          <div class="user-info">
+            <div class="greeting" id="mobileUserGreeting">Hi, Admin</div>
+            <div class="role" id="mobileUserRole">Admin</div>
+          </div>
+          <button class="dropdown-item" id="mobileMyProfileBtn">
+            <i class="fas fa-user"></i> My Profile
+          </button>
+          <button class="dropdown-item" id="mobileLogoutBtn">
+            <i class="fas fa-sign-out-alt"></i> Log Out
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="sidebar" id="sidebar">
+    <div class="logo">
+      <img src="assets/images/Minimalist_color_Canva-removebg-preview.png" alt="FindIt Logo" />
+    </div>
+    <div class="menu">
+      <a href="admin-dashboard.html" ><i class="fas fa-chart-line"></i> Dashboard</a>
+      <a href="admin-user-management.html"><i class="fas fa-users"></i> User Management</a>
+      <a href="admin-monitor-products.html"><i class="fas fa-boxes"></i> Product Oversight</a>
+      <a href="admin-reports.html"><i class="fas fa-file-alt"></i> Complaints</a>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="header">
+      <div class="profile-section">
+        <button class="profile-btn" id="profileBtn">
+          <i class="fas fa-user-circle"></i>
+        </button>
+        <div class="profile-dropdown" id="profileDropdown">
+          <div class="user-info">
+            <div class="greeting" id="userGreeting">Hi, Admin</div>
+            <div class="role" id="userRole">Admin</div>
+          </div>
+          <button class="dropdown-item" id="myProfileBtn">
+            <i class="fas fa-user"></i> My Profile
+          </button>
+          <button class="dropdown-item" id="logoutBtn">
+            <i class="fas fa-sign-out-alt"></i> Log Out
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-header">
+      <button class="back-btn-simple" onclick="window.location.href='admin-user-management.html'">
+        Back to User Management
+      </button>
+    </div>
+
+    <div class="user-info-card">
+      <h2><i class="fas fa-user"></i> User Information</h2>
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label">Full Name</span>
+          <span class="info-value" id="userName">Loading...</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Email</span>
+          <span class="info-value" id="userEmail">Loading...</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Address</span>
+          <span class="info-value" id="userAddress">Loading...</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Contact Number</span>
+          <span class="info-value" id="userContact">Loading...</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Type</span>
+          <span class="info-value" id="userType">Loading...</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Status</span>
+          <span class="status-text" id="userStatus">Loading...</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Account Created</span>
+          <span class="info-value" id="userCreated">Loading...</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align: center; margin-bottom: 25px;">
+      <button class="edit-info-btn" onclick="openEditModal()">
+        Edit User Information
+      </button>
+    </div>
+
+    <div class="documents-section">
+      <h2><i class="fas fa-file-contract"></i> Verification Documents</h2>
+      <div class="documents-grid">
+        <div class="document-card">
+          <h3>Municipal/Business Permit</h3>
+          <img id="permitPreview" src="https://via.placeholder.com/300x200/4CAF50/FFFFFF?text=Loading+Permit..." 
+               alt="Municipal Permit Preview" class="document-preview"
+               onclick="openDocumentModal('permit')">
+          <a class="document-link" onclick="openDocumentModal('permit')">
+            View Full Document
+          </a>
+        </div>
+
+        <div class="document-card">
+          <h3>BIR Registration</h3>
+          <img id="birPreview" src="https://via.placeholder.com/300x200/2196F3/FFFFFF?text=Loading+BIR..." 
+               alt="BIR Registration Preview" class="document-preview"
+               onclick="openDocumentModal('bir')">
+          <a class="document-link" onclick="openDocumentModal('bir')">
+            View Full Document
+          </a>
+        </div>
+
+        <div class="document-card">
+          <h3>Valid ID</h3>
+          <img id="idPreview" src="https://via.placeholder.com/300x200/FF9800/FFFFFF?text=Loading+ID..." 
+               alt="Valid ID Preview" class="document-preview"
+               onclick="openDocumentModal('id')">
+          <a class="document-link" onclick="openDocumentModal('id')">
+            View Full Document
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-buttons" id="actionButtons" style="display: none;">
+      <h2 id="actionTitle">Account Verification</h2>
+      <p style="margin-bottom: 20px; color: #666;" id="actionDescription">Review the documents above and take action:</p>
+      <div id="actionButtonsContainer">
+      </div>
+    </div>
+
+    <div class="status-result" id="statusResult" style="display: none;">
+      <div class="status-icon" id="statusIcon"></div>
+      <p class="status-message" id="statusMessage"></p>
+    </div>
+  </div>
+
+  <div id="documentModal" class="modal">
+    <span class="close">&times;</span>
+    <img class="modal-content" id="modalImage">
+    <div id="modalCaption"></div>
+  </div>
+
+  <div id="editModal" class="edit-modal">
+    <div class="edit-modal-content">
+      <h3>Edit User Information</h3>
+      <div class="form-group">
+        <label for="editFullName">Full Name</label>
+        <input type="text" id="editFullName" placeholder="Enter full name">
+      </div>
+      <div class="form-group">
+        <label for="editEmail">Email</label>
+        <input type="email" id="editEmail" placeholder="Enter email">
+      </div>
+      <div class="form-group">
+        <label for="editAddress">Address</label>
+        <input type="text" id="editAddress" placeholder="Enter address">
+      </div>
+      <div class="form-group">
+        <label for="editContact">Contact Number</label>
+        <input type="text" id="editContact" placeholder="Enter contact number">
+      </div>
+      <div class="form-group">
+        <label for="editType">User Type</label>
+        <select id="editType">
+          <option value="retailer">Retailer</option>
+          <option value="supplier">Supplier</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeEditModal()">Cancel</button>
+        <button class="btn-save" onclick="saveUserEdits()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const mobileSidebarToggle = document.getElementById("mobileSidebarToggle");
+    const sidebar = document.getElementById("sidebar");
+    const sidebarOverlay = document.getElementById("sidebarOverlay");
+    
+    const mobileProfileBtn = document.getElementById("mobileProfileBtn");
+    const mobileProfileDropdown = document.getElementById("mobileProfileDropdown");
+    const mobileMyProfileBtn = document.getElementById("mobileMyProfileBtn");
+    
+    const profileBtn = document.getElementById("profileBtn");
+    const profileDropdown = document.getElementById("profileDropdown");
+    const myProfileBtn = document.getElementById("myProfileBtn");
+
+    mobileSidebarToggle.addEventListener("click", () => {
+      if (window.innerWidth <= 768) {
+        sidebar.classList.add("active");
+        document.body.classList.add("sidebar-active");
+      }
+    });
+
+    sidebarOverlay.addEventListener("click", () => {
+      sidebar.classList.remove("active");
+      document.body.classList.remove("sidebar-active");
+    });
+
+    mobileProfileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      mobileProfileDropdown.classList.toggle('show');
+    });
+
+    profileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      profileDropdown.classList.toggle('show');
+    });
+
+    document.addEventListener('click', () => {
+      mobileProfileDropdown.classList.remove('show');
+      profileDropdown.classList.remove('show');
+    });
+
+    mobileMyProfileBtn.addEventListener('click', () => {
+      window.location.href = 'admin-profile.html';
+      mobileProfileDropdown.classList.remove('show');
+    });
+
+    myProfileBtn.addEventListener('click', () => {
+      window.location.href = 'admin-profile.html';
+      profileDropdown.classList.remove('show');
+    });
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { 
+      getAuth, 
+      onAuthStateChanged 
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { 
+      getFirestore, 
+      doc, 
+      getDoc, 
+      updateDoc, 
+      deleteDoc 
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDzCYriiINDxB0lTzkOR3_1po8QE3VgBi0",
+      authDomain: "findit-auth-cc584.firebaseapp.com",
+      projectId: "findit-auth-cc584",
+      storageBucket: "findit-auth-cc584.appspot.com",
+      messagingSenderId: "840740649159",
+      appId: "1:840740649159:web:7860da2f934b76587b26e2"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const userId = localStorage.getItem("selectedUserId");
+
+    let currentUserDocuments = {};
+    let currentUserData = {};
+
+    async function loadUserProfile() {
+      try {
+        const user = auth.currentUser;
+        if (!user) return;
+
+        const userRef = doc(db, "users", user.uid);
+        const userSnap = await getDoc(userRef);
+        
+        if (userSnap.exists()) {
+          const userData = userSnap.data();
+          const firstName = userData.fullname ? userData.fullname.split(' ')[0] : 'Admin';
+
+          document.getElementById("userGreeting").textContent = `Hi, ${firstName}`;
+          document.getElementById("mobileUserGreeting").textContent = `Hi, ${firstName}`;
+
+          if (userData.profilePhoto && !userData.profilePhoto.includes('via.placeholder.com')) {
+            updateProfileIcons(userData.profilePhoto);
+          }
+        }
+      } catch (error) {
+        console.error("Error loading profile:", error);
+      }
+    }
+
+    function updateProfileIcons(photoUrl) {
+      const desktopIcon = document.querySelector('.profile-btn i');
+      const mobileIcon = document.querySelector('.mobile-profile-btn i');
+      
+      [desktopIcon, mobileIcon].forEach(icon => {
+        if (icon && photoUrl && !photoUrl.includes('via.placeholder.com')) {
+          icon.className = '';
+          icon.style.backgroundImage = `url(${photoUrl})`;
+          icon.style.backgroundSize = 'cover';
+          icon.style.backgroundPosition = 'center';
+          icon.style.width = '32px';
+          icon.style.height = '32px';
+          icon.style.borderRadius = '50%';
+          icon.style.display = 'inline-block';
+        }
+      });
+    }
+
+    window.openDocumentModal = (docType) => {
+      const docTitles = {
+        'permit': 'Municipal/Business Permit',
+        'bir': 'BIR Registration', 
+        'id': 'Valid ID'
+      };
+      
+      const imageUrl = currentUserDocuments[docType];
+      
+      const modal = document.getElementById("documentModal");
+      const modalImg = document.getElementById("modalImage");
+      const modalCaption = document.getElementById("modalCaption");
+      
+      if (modal && modalImg) {
+        if (imageUrl && imageUrl !== "#" && imageUrl !== "" && !imageUrl.includes('via.placeholder.com')) {
+          modal.style.display = "block";
+          modalImg.src = imageUrl;
+          modalImg.alt = docTitles[docType] || 'Document';
+          
+          if (modalCaption) {
+            modalCaption.textContent = docTitles[docType] || 'Document';
+          }
+          
+          modalImg.onload = function() {
+            modalImg.style.opacity = "1";
+          };
+          
+          modalImg.onerror = function() {
+            modalImg.alt = "Failed to load image";
+            modalImg.src = "https://via.placeholder.com/600x400/FF0000/FFFFFF?text=Image+Not+Found";
+            
+            if (modalCaption) {
+              modalCaption.textContent = "Failed to load document image";
+            }
+          };
+          
+          modalImg.style.opacity = "0.5";
+        } else {
+          Swal.fire({
+            icon: 'warning',
+            title: 'Document Not Available',
+            text: 'Document image not available or still loading.',
+            confirmButtonColor: '#2f8d46'
+          });
+        }
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const modal = document.getElementById("documentModal");
+      const closeBtn = document.querySelector(".close");
+      
+      if (closeBtn) {
+        closeBtn.addEventListener("click", () => {
+          modal.style.display = "none";
+        });
+      }
+
+      window.addEventListener("click", (event) => {
+        if (event.target === modal) {
+          modal.style.display = "none";
+        }
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          modal.style.display = "none";
+        }
+      });
+    });
+
+    async function loadUserDetails() {
+      if (!userId) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'No User Selected',
+          text: 'Redirecting to user management.',
+          confirmButtonColor: '#2f8d46'
+        }).then(() => {
+          window.location.href = "admin-user-management.html";
+        });
+        return;
+      }
+
+      try {
+        const userRef = doc(db, "users", userId);
+        const userSnap = await getDoc(userRef);
+        
+        if (userSnap.exists()) {
+          const userData = userSnap.data();
+          currentUserData = { id: userId, ...userData };
+
+          document.getElementById("userName").textContent = userData.fullname || "—";
+          document.getElementById("userEmail").textContent = userData.email || "—";
+          document.getElementById("userAddress").textContent = userData.address || "—";
+          document.getElementById("userContact").textContent = userData.contact || userData.phone || "—";
+
+          const userType = userData.role || userData.type || "—";
+          document.getElementById("userType").textContent = userType;
+
+          const status = userData.status || "pending";
+          updateStatusDisplay(status);
+
+          let createdDate = "—";
+          if (userData.createdAt) {
+            if (userData.createdAt.seconds) {
+              createdDate = new Date(userData.createdAt.seconds * 1000).toLocaleDateString();
+            } else if (typeof userData.createdAt === 'string') {
+              createdDate = new Date(userData.createdAt).toLocaleDateString();
+            }
+          } else if (userData.dateRegistered) {
+            createdDate = userData.dateRegistered;
+          }
+          document.getElementById("userCreated").textContent = createdDate;
+
+          if (userData.documents) {
+            currentUserDocuments = {
+              permit: userData.documents.municipalPermit,
+              bir: userData.documents.birRegistration,
+              id: userData.documents.validId
+            };
+
+            if (userData.documents.municipalPermit && !userData.documents.municipalPermit.includes('via.placeholder.com')) {
+              document.getElementById("permitPreview").src = userData.documents.municipalPermit;
+            }
+            if (userData.documents.birRegistration && !userData.documents.birRegistration.includes('via.placeholder.com')) {
+              document.getElementById("birPreview").src = userData.documents.birRegistration;
+            }
+            if (userData.documents.validId && !userData.documents.validId.includes('via.placeholder.com')) {
+              document.getElementById("idPreview").src = userData.documents.validId;
+            }
+          } else {
+            currentUserDocuments = {
+              permit: userData.municipalPermit,
+              bir: userData.birRegistration,
+              id: userData.validId
+            };
+            
+            if (userData.municipalPermit && !userData.municipalPermit.includes('via.placeholder.com')) {
+              document.getElementById("permitPreview").src = userData.municipalPermit;
+            }
+            if (userData.birRegistration && !userData.birRegistration.includes('via.placeholder.com')) {
+              document.getElementById("birPreview").src = userData.birRegistration;
+            }
+            if (userData.validId && !userData.validId.includes('via.placeholder.com')) {
+              document.getElementById("idPreview").src = userData.validId;
+            }
+          }
+
+          updateActionButtons(status);
+          
+        } else {
+          Swal.fire({
+            icon: 'error',
+            title: 'User Not Found',
+            text: 'Redirecting to user management.',
+            confirmButtonColor: '#2f8d46'
+          }).then(() => {
+            window.location.href = "admin-user-management.html";
+          });
+        }
+      } catch (error) {
+        console.error("Error loading user details:", error);
+        Swal.fire({
+          icon: 'error',
+          title: 'Error Loading User Details',
+          text: 'Please try again.',
+          confirmButtonColor: '#2f8d46'
+        });
+      }
+    }
+
+    function updateStatusDisplay(status) {
+      const statusElement = document.getElementById("userStatus");
+      statusElement.className = `status-text status-${status}`;
+      
+      if (status === "pending") {
+        statusElement.innerHTML = `<i class="fas fa-clock"></i> Pending`;
+      } else if (status === "verified") {
+        statusElement.innerHTML = `<i class="fas fa-check-circle"></i> Verified`;
+      } else if (status === "rejected") {
+        statusElement.innerHTML = `<i class="fas fa-times-circle"></i> Rejected`;
+      } else if (status === "inactive") {
+        statusElement.innerHTML = `<i class="fas fa-user-slash"></i> Inactive`;
+      } else {
+        statusElement.textContent = status.charAt(0).toUpperCase() + status.slice(1);
+      }
+    }
+
+    function updateActionButtons(status) {
+      const actionButtons = document.getElementById("actionButtons");
+      const actionTitle = document.getElementById("actionTitle");
+      const actionDescription = document.getElementById("actionDescription");
+      const actionButtonsContainer = document.getElementById("actionButtonsContainer");
+      
+      if (!actionButtons || !actionButtonsContainer) return;
+      
+      actionButtons.style.display = "block";
+      
+      if (status === "pending") {
+        actionTitle.textContent = 'Account Verification';
+        actionDescription.textContent = 'Review the documents above and take action:';
+        
+        actionButtonsContainer.innerHTML = `
+          <button class="btn approve-btn" onclick="approveUser()">
+            Approve Account
+          </button>
+          <button class="btn reject-btn" onclick="rejectUser()">
+            Reject Account
+          </button>
+          <button class="btn deactivate-btn" onclick="deactivateUser()">
+            Deactivate
+          </button>
+          <button class="btn delete-btn" onclick="deleteUser()">
+            Delete User
+          </button>
+        `;
+      } else if (status === "verified" || status === "rejected") {
+        actionTitle.textContent = 'User Management';
+        actionDescription.textContent = 'Manage this user account:';
+        
+        const statusAction = status === "verified" ? "Deactivate" : "Reactivate";
+        const statusBtnClass = status === "verified" ? "deactivate-btn" : "activate-btn";
+        
+        actionButtonsContainer.innerHTML = `
+          <button class="btn ${statusBtnClass}" onclick="toggleUserStatus()">
+            ${statusAction}
+          </button>
+          <button class="btn delete-btn" onclick="deleteUser()">
+            Delete User
+          </button>
+        `;
+      } else if (status === "inactive") {
+        actionTitle.textContent = 'User Management';
+        actionDescription.textContent = 'This account is currently inactive:';
+        
+        actionButtonsContainer.innerHTML = `
+          <button class="btn activate-btn" onclick="activateUser()">
+            Activate Account
+          </button>
+          <button class="btn delete-btn" onclick="deleteUser()">
+            Delete User
+          </button>
+        `;
+      }
+    }
+
+    function showStatusResult(status) {
+      const statusResult = document.getElementById("statusResult");
+      const statusIcon = document.getElementById("statusIcon");
+      const statusMessage = document.getElementById("statusMessage");
+      
+      statusResult.style.display = "block";
+      
+      if (status === "verified") {
+        statusIcon.innerHTML = '<i class="fas fa-check-circle status-approved"></i>';
+        statusMessage.textContent = "Account has been successfully verified and approved.";
+      } else if (status === "rejected") {
+        statusIcon.innerHTML = '<i class="fas fa-times-circle status-rejected"></i>';
+        statusMessage.textContent = "Account has been rejected and cannot access the system.";
+      } else if (status === "inactive") {
+        statusIcon.innerHTML = '<i class="fas fa-user-slash status-rejected"></i>';
+        statusMessage.textContent = "Account has been deactivated.";
+      } else if (status === "active") {
+        statusIcon.innerHTML = '<i class="fas fa-user-check status-approved"></i>';
+        statusMessage.textContent = "Account has been activated.";
+      }
+    }
+
+    window.approveUser = async () => {
+      const result = await Swal.fire({
+        title: 'Approve User Account',
+        text: "Are you sure you want to approve this user's account?",
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#28a745',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Yes, approve',
+        cancelButtonText: 'Cancel'
+      });
+
+      if (result.isConfirmed) {
+        try {
+          const userRef = doc(db, "users", userId);
+          await updateDoc(userRef, {
+            status: "verified",
+            verifiedBy: "admin",
+            verifiedAt: new Date().toISOString()
+          });
+          
+          updateStatusDisplay("verified");
+          updateActionButtons("verified");
+          showStatusResult("verified");
+          
+          Swal.fire({
+            title: 'Approved!',
+            text: 'User account has been approved.',
+            icon: 'success',
+            confirmButtonColor: '#28a745'
+          });
+          
+        } catch (error) {
+          console.error("Error approving user:", error);
+          Swal.fire({
+            title: 'Error!',
+            text: 'Failed to approve user. Please try again.',
+            icon: 'error',
+            confirmButtonColor: '#dc3545'
+          });
+        }
+      }
+    };
+
+    window.rejectUser = async () => {
+      const { value: reason } = await Swal.fire({
+        title: 'Reject User Account',
+        input: 'textarea',
+        inputLabel: 'Reason for rejection',
+        inputPlaceholder: 'Please explain why this account is being rejected...',
+        showCancelButton: true,
+        confirmButtonColor: '#dc3545',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Reject Account',
+        cancelButtonText: 'Cancel',
+        inputValidator: (value) => {
+          if (!value) {
+            return 'You need to provide a reason!';
+          }
+        }
+      });
+
+      if (reason) {
+        try {
+          const userRef = doc(db, "users", userId);
+          await updateDoc(userRef, {
+            status: "rejected",
+            rejectionReason: reason.trim(),
+            verifiedBy: "admin",
+            verifiedAt: new Date().toISOString()
+          });
+          
+          updateStatusDisplay("rejected");
+          updateActionButtons("rejected");
+          showStatusResult("rejected");
+          
+          Swal.fire({
+            title: 'Rejected!',
+            text: 'User account has been rejected.',
+            icon: 'success',
+            confirmButtonColor: '#28a745'
+          });
+          
+        } catch (error) {
+          console.error("Error rejecting user:", error);
+          Swal.fire({
+            title: 'Error!',
+            text: 'Failed to reject user. Please try again.',
+            icon: 'error',
+            confirmButtonColor: '#dc3545'
+          });
+        }
+      }
+    };
+
+    window.deactivateUser = async () => {
+      const result = await Swal.fire({
+        title: 'Deactivate User Account',
+        text: "Are you sure you want to deactivate this user's account?",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#6c757d',
+        cancelButtonColor: '#2f8d46',
+        confirmButtonText: 'Yes, deactivate',
+        cancelButtonText: 'Cancel'
+      });
+
+      if (result.isConfirmed) {
+        try {
+          const userRef = doc(db, "users", userId);
+          await updateDoc(userRef, { 
+            status: "inactive",
+            statusUpdatedAt: new Date().toISOString()
+          });
+          
+          document.getElementById("userStatus").textContent = "Inactive";
+          document.getElementById("userStatus").className = "status-inactive";
+          updateStatusDisplay("inactive");
+          updateActionButtons("inactive");
+          showStatusResult("inactive");
+          
+          Swal.fire({
+            title: 'Deactivated!',
+            text: 'User account has been deactivated.',
+            icon: 'success',
+            confirmButtonColor: '#28a745'
+          });
+          
+        } catch (error) {
+          console.error("Error deactivating user:", error);
+          Swal.fire({
+            title: 'Error!',
+            text: 'Failed to deactivate user. Please try again.',
+            icon: 'error',
+            confirmButtonColor: '#dc3545'
+          });
+        }
+      }
+    };
+
+    window.activateUser = async () => {
+      const result = await Swal.fire({
+        title: 'Activate User Account',
+        text: "Are you sure you want to activate this user's account?",
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#0d6efd',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Yes, activate',
+        cancelButtonText: 'Cancel'
+      });
+
+      if (result.isConfirmed) {
+        try {
+          const userRef = doc(db, "users", userId);
+          await updateDoc(userRef, { 
+            status: "verified",
+            statusUpdatedAt: new Date().toISOString()
+          });
+          
+          updateStatusDisplay("verified");
+          updateActionButtons("verified");
+          showStatusResult("active");
+          
+          Swal.fire({
+            title: 'Activated!',
+            text: 'User account has been activated.',
+            icon: 'success',
+            confirmButtonColor: '#28a745'
+          });
+          
+        } catch (error) {
+          console.error("Error activating user:", error);
+          Swal.fire({
+            title: 'Error!',
+            text: 'Failed to activate user. Please try again.',
+            icon: 'error',
+            confirmButtonColor: '#dc3545'
+          });
+        }
+      }
+    };
+
+    window.toggleUserStatus = async () => {
+      const currentStatus = currentUserData.status || "verified";
+      const newStatus = currentStatus === "verified" ? "inactive" : "verified";
+      const action = newStatus === "inactive" ? "deactivate" : "activate";
+      
+      const result = await Swal.fire({
+        title: `${action.charAt(0).toUpperCase() + action.slice(1)} User Account`,
+        text: `Are you sure you want to ${action} this user's account?`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: newStatus === "inactive" ? '#6c757d' : '#0d6efd',
+        cancelButtonColor: '#2f8d46',
+        confirmButtonText: `Yes, ${action}`,
+        cancelButtonText: 'Cancel'
+      });
+
+      if (result.isConfirmed) {
+        try {
+          const userRef = doc(db, "users", userId);
+          await updateDoc(userRef, { 
+            status: newStatus,
+            statusUpdatedAt: new Date().toISOString()
+          });
+
+          currentUserData.status = newStatus;
+          updateStatusDisplay(newStatus);
+          updateActionButtons(newStatus);
+          showStatusResult(newStatus === "inactive" ? "inactive" : "active");
+          
+          Swal.fire({
+            title: 'Success!',
+            text: `User account has been ${action}d.`,
+            icon: 'success',
+            confirmButtonColor: '#28a745'
+          });
+          
+        } catch (error) {
+          console.error(`Error ${action}ing user:`, error);
+          Swal.fire({
+            title: 'Error!',
+            text: `Failed to ${action} user. Please try again.`,
+            icon: 'error',
+            confirmButtonColor: '#dc3545'
+          });
+        }
+      }
+    };
+
+window.deleteUser = async () => {
+  const result = await Swal.fire({
+    title: 'Delete User Account',
+    html: `
+      <div style="text-align:center;">
+        <div style="color:#dc3545;font-size:48px;margin-bottom:15px;">
+          <i class="fas fa-trash"></i>
+        </div>
+        <p style="font-size:18px;font-weight:600;color:#333;margin-bottom:5px;">
+          ${currentUserData.fullname || "Unknown User"}
+        </p>
+        <p style="color:#6c757d;font-size:14px;margin-bottom:20px;">
+          ${currentUserData.email || ""}
+        </p>
+        <div style="background:#fff5f5;padding:12px;border-radius:8px;margin:15px 0;">
+          <p style="color:#721c24;margin:0;font-size:14px;">
+            <i class="fas fa-exclamation-circle"></i> This action cannot be undone
+          </p>
+        </div>
+      </div>
+    `,
+    
+    showCancelButton: true,
+    confirmButtonText: 'Delete Permanently',
+    cancelButtonText: 'Cancel',
+    confirmButtonColor: '#dc3545',
+    cancelButtonColor: '#6c757d',
+    width: 380, 
+    padding: '0.5rem',
+    reverseButtons: true,
+    showClass: {
+      popup: 'swal2-show',
+      backdrop: 'swal2-backdrop-show',
+      icon: 'swal2-icon-show'
+    },
+    hideClass: {
+      popup: 'swal2-hide',
+      backdrop: 'swal2-backdrop-hide',
+      icon: 'swal2-icon-hide'
+    },
+    customClass: {
+      popup: 'sweet-popup',
+      confirmButton: 'sweet-delete-btn',
+      cancelButton: 'sweet-cancel-btn',
+      icon: 'sweet-icon'
+    }
+  });
+
+  if (result.isConfirmed) {
+    try {
+      const userRef = doc(db, "users", userId);
+      await deleteDoc(userRef);
+
+      await Swal.fire({
+        title: 'Successfully Deleted!',
+        text: 'User account has been removed',
+        icon: 'success',
+        confirmButtonColor: '#28a745',
+         width: 360,
+        showClass: {
+          popup: 'animate__animated animate__fadeIn'
+        },
+        hideClass: {
+          popup: 'animate__animated animate__fadeOut'
+        }
+      });
+
+      setTimeout(() => {
+        window.location.href = "admin-user-management.html";
+      }, 800);
+      
+    } catch (error) {
+      console.error("Error deleting user:", error);
+      
+      Swal.fire({
+        title: 'Deletion Failed',
+        text: 'Please try again',
+        icon: 'error',
+        confirmButtonColor: '#dc3545',
+        showClass: {
+          popup: 'animate__animated animate__shakeX'
+        }
+      });
+    }
+  }
+};
+
+    window.openEditModal = () => {
+      document.getElementById("editFullName").value = currentUserData.fullname || "";
+      document.getElementById("editEmail").value = currentUserData.email || "";
+      document.getElementById("editAddress").value = currentUserData.address || "";
+      document.getElementById("editContact").value = currentUserData.contact || currentUserData.phone || "";
+      document.getElementById("editType").value = currentUserData.role || currentUserData.type || "retailer";
+      document.getElementById("editModal").style.display = "flex";
+    };
+
+    window.closeEditModal = () => {
+      document.getElementById("editModal").style.display = "none";
+    };
+
+    window.saveUserEdits = async () => {
+      try {
+        const userRef = doc(db, "users", userId);
+        await updateDoc(userRef, {
+          fullname: document.getElementById("editFullName").value.trim(),
+          email: document.getElementById("editEmail").value.trim(),
+          address: document.getElementById("editAddress").value.trim(),
+          contact: document.getElementById("editContact").value.trim(),
+          role: document.getElementById("editType").value,
+          type: document.getElementById("editType").value
+        });
+        
+        Swal.fire({
+          title: 'Success!',
+          text: 'User information updated successfully!',
+          icon: 'success',
+          confirmButtonColor: '#28a745'
+        });
+        
+        closeEditModal();
+        loadUserDetails();
+        
+      } catch (error) {
+        console.error("Error updating user:", error);
+        Swal.fire({
+          title: 'Error!',
+          text: 'Failed to update user information. Please try again.',
+          icon: 'error',
+          confirmButtonColor: '#dc3545'
+        });
+      }
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        loadUserProfile();
+        loadUserDetails();
+      }
+    });
+
+    window.addEventListener('click', (event) => {
+      const editModal = document.getElementById("editModal");
+      if (event.target === editModal) {
+        closeEditModal();
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        closeEditModal();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindIt | Transaction History</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script type="module" src="logout.js"></script>
+
+  <style>
+    .transaction-container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .filters-section {
+      background: #fff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      margin-bottom: 25px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      align-items: center;
+    }
+
+    .filters-section input, .filters-section select {
+      padding: 12px 16px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #f9fafb;
+      transition: all 0.3s ease;
+      outline: none;
+      min-width: 180px;
+    }
+
+    .filters-section input:focus, .filters-section select:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 2px rgba(47,141,70,0.15);
+    }
+
+    .header-section {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .download-btn {
+      background: var(--green);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 24px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .download-btn:hover { 
+      background: var(--dark-green);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(47, 141, 70, 0.3);
+    }
+
+    .table-container {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 800px;
+    }
+
+    th {
+      background: var(--light-green);
+      color: green;
+      text-align: left;
+      padding: 16px 20px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    td {
+      padding: 16px 20px;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 14px;
+    }
+
+    tr:hover { 
+      background: var(--light-green); 
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .view-btn {
+      background: var(--green);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .view-btn:hover { 
+      background: var(--dark-green);
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(47, 141, 70, 0.3);
+    }
+
+    .status-badge {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+
+    .status-pending {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .status-confirmed {
+      background: #d1ecf1;
+      color: #0c5460;
+    }
+
+    .status-completed {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 2000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 500px;
+      padding: 25px;
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      background: none;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      color: #666;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+
+    .close-btn:hover {
+      background: #f5f5f5;
+    }
+
+    .modal h3 {
+      color: var(--green);
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 1.4rem;
+    }
+
+    .modal-details {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .modal-detail {
+      margin-bottom: 10px;
+    }
+
+    .modal-detail strong {
+      display: block;
+      color: #555;
+      font-size: 13px;
+      margin-bottom: 3px;
+    }
+
+    .modal-detail span {
+      color: #333;
+      font-weight: 500;
+    }
+
+    .item-list {
+      border-top: 1px solid #eaeaea;
+      margin-top: 15px;
+      padding-top: 15px;
+    }
+
+    .item-list h4 {
+      color: var(--green);
+      margin-bottom: 12px;
+      font-size: 1.1rem;
+    }
+
+    .item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .item:last-child {
+      border-bottom: none;
+    }
+
+    .item-name {
+      font-weight: 500;
+    }
+
+    .item-details {
+      color: #666;
+      font-size: 13px;
+    }
+
+    .no-transactions {
+      text-align: center;
+      padding: 40px 20px;
+      color: #666;
+    }
+
+    .no-transactions i {
+      font-size: 48px;
+      color: #ddd;
+      margin-bottom: 15px;
+    }
+
+    .profile-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: inline-block;
+    }
+
+    .profile-icon-placeholder {
+      font-size: 24px;
+      color: var(--green);
+    }
+
+    @media (max-width: 768px) {
+      .filters-section {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .filters-section input, .filters-section select {
+        min-width: auto;
+        width: 100%;
+      }
+
+      .header-section {
+        justify-content: center;
+      }
+
+      .table-container {
+        border-radius: 8px;
+      }
+
+      table {
+        min-width: 700px;
+        font-size: 13px;
+      }
+
+      th, td {
+        padding: 12px 15px;
+      }
+
+      .modal-content {
+        padding: 25px;
+        width: 95%;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .main-content {
+        padding: 20px 15px;
+      }
+
+      .filters-section {
+        padding: 20px;
+      }
+
+      .download-btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .modal-content {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="mobile-navbar">
+    <div class="nav-content">
+      <button class="sidebar-toggle" id="mobileSidebarToggle">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <div class="mobile-profile-section">
+        <button class="mobile-profile-btn" id="mobileProfileBtn">
+          <i class="fas fa-user-circle" id="mobileProfileIcon"></i>
+        </button>
+        <div class="mobile-profile-dropdown" id="mobileProfileDropdown">
+          <div class="user-info">
+            <div class="greeting" id="mobileUserGreeting">Hi, User</div>
+            <div class="role" id="mobileUserRole">User</div>
+          </div>
+          <button class="dropdown-item" id="mobileMyProfileBtn">
+            <i class="fas fa-user"></i> My Profile
+          </button>
+          <button class="dropdown-item" id="mobileLogoutBtn">
+            <i class="fas fa-sign-out-alt"></i> Log Out
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="sidebar" id="sidebar">
+    <div class="logo">
+      <img src="assets/images/Minimalist_color_Canva-removebg-preview.png" alt="FindIt Logo" />
+    </div>
+    <div class="menu">
+      <a href="home.html"><i class="fas fa-home"></i> Home</a>
+      <a href="price-list.html"><i class="fas fa-download"></i> Download</a>
+      <a href="messages.html"><i class="fas fa-envelope"></i> Messages</a>
+      <a href="transaction-history.html" class="active"><i class="fas fa-receipt"></i> Transactions</a>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="header">
+      <div class="profile-section">
+        <button class="profile-btn" id="profileBtn">
+          <i class="fas fa-user-circle" id="desktopProfileIcon"></i>
+        </button>
+        <div class="profile-dropdown" id="profileDropdown">
+          <div class="user-info">
+            <div class="greeting" id="userGreeting">Hi, User</div>
+            <div class="role" id="userRole">User</div>
+          </div>
+          <button class="dropdown-item" id="myProfileBtn">
+            <i class="fas fa-user"></i> My Profile
+          </button>
+          <button class="dropdown-item" id="logoutBtn">
+            <i class="fas fa-sign-out-alt"></i> Log Out
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="transaction-container">
+      <div class="filters-section">
+        <input type="text" id="searchInput" placeholder="Search by supplier or transaction ID..." />
+        <input type="date" id="filterDate" />
+        <select id="filterStatus">
+          <option value="">All Status</option>
+          <option value="pending">Pending</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="completed">Completed</option>
+        </select>
+      </div>
+
+      <div class="header-section">
+        <button class="download-btn" id="downloadPDF">
+          <i class="fas fa-file-pdf"></i> Download PDF
+        </button>
+      </div>
+
+      <div class="table-container">
+        <div class="table-wrapper">
+          <table id="transactionTable">
+            <thead>
+              <tr>
+                <th>Transaction ID</th>
+                <th>Supplier</th>
+                <th>Date</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="6" style="text-align: center; padding: 40px;">
+                  <div class="no-transactions">
+                    <i class="fas fa-receipt"></i>
+                    <p>Loading transactions...</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="receiptModal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal()">&times;</button>
+      <h3>Receipt Details</h3>
+      <div class="modal-details">
+        <div class="modal-detail">
+          <strong>Supplier</strong>
+          <span id="supplierName"></span>
+        </div>
+        <div class="modal-detail">
+          <strong>Date</strong>
+          <span id="transactionDate"></span>
+        </div>
+        <div class="modal-detail">
+          <strong>Total Amount</strong>
+          <span>₱<span id="transactionTotal"></span></span>
+        </div>
+        <div class="modal-detail">
+          <strong>Status</strong>
+          <span id="transactionStatus"></span>
+        </div>
+      </div>
+      <div class="item-list">
+        <h4>Items</h4>
+        <div id="itemList"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const mobileSidebarToggle = document.getElementById("mobileSidebarToggle");
+    const sidebar = document.getElementById("sidebar");
+    const sidebarOverlay = document.getElementById("sidebarOverlay");
+    const mobileProfileBtn = document.getElementById("mobileProfileBtn");
+    const mobileProfileDropdown = document.getElementById("mobileProfileDropdown");
+    const mobileMyProfileBtn = document.getElementById("mobileMyProfileBtn");
+    const profileBtn = document.getElementById("profileBtn");
+    const profileDropdown = document.getElementById("profileDropdown");
+    const myProfileBtn = document.getElementById("myProfileBtn");
+
+    mobileSidebarToggle.addEventListener("click", () => {
+      sidebar.classList.add("active");
+      document.body.classList.add("sidebar-active");
+    });
+
+    sidebarOverlay.addEventListener("click", () => {
+      sidebar.classList.remove("active");
+      document.body.classList.remove("sidebar-active");
+    });
+
+    document.querySelectorAll('.sidebar .menu a').forEach(link => {
+      link.addEventListener('click', () => {
+        sidebar.classList.remove("active");
+        document.body.classList.remove("sidebar-active");
+      });
+    });
+
+    mobileProfileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      mobileProfileDropdown.classList.toggle('show');
+    });
+
+    profileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      profileDropdown.classList.toggle('show');
+    });
+
+    document.addEventListener('click', () => {
+      mobileProfileDropdown.classList.remove('show');
+      profileDropdown.classList.remove('show');
+    });
+
+    mobileProfileDropdown.addEventListener('click', (e) => e.stopPropagation());
+    profileDropdown.addEventListener('click', (e) => e.stopPropagation());
+
+    mobileMyProfileBtn.addEventListener('click', () => {
+      window.location.href = 'profile.html';
+    });
+
+    myProfileBtn.addEventListener('click', () => {
+      window.location.href = 'profile.html';
+    });
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { 
+      getFirestore, 
+      collection, 
+      query, 
+      orderBy, 
+      getDocs, 
+      where,
+      doc,
+      getDoc
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    import { 
+      getAuth, 
+      onAuthStateChanged 
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDzCYriiINDxB0lTzkOR3_1po8QE3VgBi0",
+      authDomain: "findit-auth-cc584.firebaseapp.com",
+      projectId: "findit-auth-cc584",
+      storageBucket: "findit-auth-cc584.appspot.com",
+      messagingSenderId: "840740649159",
+      appId: "1:840740649159:web:7860da2f934b76587b26e2"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    const tbody = document.querySelector("#transactionTable tbody");
+    const modal = document.getElementById("receiptModal");
+    const searchInput = document.getElementById("searchInput");
+    const filterDate = document.getElementById("filterDate");
+    const filterStatus = document.getElementById("filterStatus");
+    const downloadPDFBtn = document.getElementById("downloadPDF");
+
+    const desktopProfileIcon = document.getElementById("desktopProfileIcon");
+    const mobileProfileIcon = document.getElementById("mobileProfileIcon");
+    const userGreeting = document.getElementById("userGreeting");
+    const userRole = document.getElementById("userRole");
+    const mobileUserGreeting = document.getElementById("mobileUserGreeting");
+    const mobileUserRole = document.getElementById("mobileUserRole");
+
+    let allData = [];
+    let currentUser = null;
+
+    function getUserRole(userData) {
+      return userData.role || userData.type || 'user';
+    }
+
+    function getRoleDisplayInfo(role) {
+      const r = role.toLowerCase();
+      switch(r) {
+        case 'supplier': return { displayName: 'Supplier', icon: 'fas fa-truck' };
+        case 'retailer': return { displayName: 'Retailer', icon: 'fas fa-store' };
+        case 'admin': return { displayName: 'Admin', icon: 'fas fa-shield-alt' };
+        default: return { displayName: 'User', icon: 'fas fa-user' };
+      }
+    }
+
+    function getFirstName(fullName) {
+      if (!fullName) return 'User';
+      return fullName.split(' ')[0];
+    }
+
+    function updateProfileIcons(photoUrl) {
+      const icons = [desktopProfileIcon, mobileProfileIcon];
+      icons.forEach(icon => {
+        if (icon && photoUrl && !photoUrl.includes('via.placeholder.com')) {
+          icon.className = '';
+          icon.style.backgroundImage = `url(${photoUrl})`;
+          icon.style.backgroundSize = 'cover';
+          icon.style.backgroundPosition = 'center';
+          icon.style.width = '32px';
+          icon.style.height = '32px';
+          icon.style.borderRadius = '50%';
+          icon.style.display = 'inline-block';
+        } else {
+          icon.className = 'fas fa-user-circle';
+          icon.style.backgroundImage = '';
+          icon.style.width = '';
+          icon.style.height = '';
+          icon.style.borderRadius = '';
+          icon.style.display = '';
+        }
+      });
+    }
+
+    async function loadUserProfile() {
+      if (!currentUser) return;
+      try {
+        const userRef = doc(db, "users", currentUser.uid);
+        const userSnap = await getDoc(userRef);
+        if (userSnap.exists()) {
+          const userData = userSnap.data();
+          const firstName = getFirstName(userData.fullname);
+          userGreeting.textContent = `Hi, ${firstName}`;
+          mobileUserGreeting.textContent = `Hi, ${firstName}`;
+          const role = getUserRole(userData);
+          const roleInfo = getRoleDisplayInfo(role);
+          userRole.textContent = roleInfo.displayName;
+          mobileUserRole.textContent = roleInfo.displayName;
+          if (userData.profilePhoto) updateProfileIcons(userData.profilePhoto);
+        }
+      } catch (error) {}
+    }
+
+    function formatDate(raw) {
+      if (!raw) return "N/A";
+      const d = new Date(raw.seconds ? raw.seconds * 1000 : raw);
+      return d.toLocaleDateString("en-US", { 
+        year: 'numeric', 
+        month: 'short', 
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+    function applyFilters() {
+      const searchTerm = searchInput.value.toLowerCase();
+      const dateFilter = filterDate.value;
+      const statusFilter = filterStatus.value.toLowerCase();
+
+      const filtered = allData.filter((t) => {
+        const matchesSearch =
+          t.supplier.toLowerCase().includes(searchTerm) ||
+          t.id.toLowerCase().includes(searchTerm);
+
+        let matchesStatus = true;
+        if (statusFilter) {
+          matchesStatus = t.status.toLowerCase() === statusFilter;
+        }
+
+        let matchesDate = true;
+        if (dateFilter) {
+          if (!t.rawDate) {
+            matchesDate = false;
+          } else {
+            const d1 = new Date(t.rawDate);
+            const d2 = new Date(dateFilter);
+            matchesDate =
+              d1.getFullYear() === d2.getFullYear() &&
+              d1.getMonth() === d2.getMonth() &&
+              d1.getDate() === d2.getDate();
+          }
+        }
+
+        return matchesSearch && matchesStatus && matchesDate;
+      });
+
+      renderTable(filtered);
+    }
+
+    searchInput.addEventListener("input", applyFilters);
+    filterDate.addEventListener("change", applyFilters);
+    filterStatus.addEventListener("change", applyFilters);
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        tbody.innerHTML = `<tr><td colspan="6" class="no-transactions">
+          <i class="fas fa-user-lock"></i>
+          <p>Please log in to view your transactions</p>
+        </td></tr>`;
+        return;
+      }
+
+      currentUser = user;
+      await loadUserProfile();
+
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:40px;">Loading transactions...</td></tr>`;
+
+      try {
+        const q = query(
+          collection(db, "messages"),
+          where("retailerId", "==", user.uid),
+          orderBy("timestamp", "desc")
+        );
+
+        const snapshot = await getDocs(q);
+
+        allData = snapshot.docs.map(docSnap => {
+          const data = docSnap.data();
+          const supplierName = data.supplierName || data.supplier || "Unknown Supplier";
+
+          let timestamp = data.timestamp;
+          if (timestamp && timestamp.toDate) timestamp = timestamp.toDate();
+          else if (timestamp && timestamp.seconds) timestamp = new Date(timestamp.seconds * 1000);
+          else timestamp = new Date();
+
+          const status = data.status || "pending";
+
+          return {
+            id: docSnap.id.substring(0, 8) + '...',
+            fullId: docSnap.id,
+            supplier: supplierName,
+            total: data.receipt?.total || data.total || 0,
+            date: formatDate(timestamp),
+            rawDate: timestamp,
+            status: status,
+            items: data.receipt?.products || []
+          };
+        });
+
+        renderTable(allData);
+
+      } catch (error) {
+        tbody.innerHTML = `<tr><td colspan="6" class="no-transactions">
+          <i class="fas fa-exclamation-circle"></i>
+          <p>Error loading transactions. Please try again.</p>
+        </td></tr>`;
+      }
+    });
+
+    function renderTable(data) {
+      tbody.innerHTML = "";
+
+      if (data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="no-transactions">
+          <i class="fas fa-search"></i>
+          <p>No transactions found</p>
+        </td></tr>`;
+        return;
+      }
+
+      data.forEach(t => {
+        const statusClass = `status-${t.status.toLowerCase()}`;
+
+        tbody.innerHTML += `
+          <tr>
+            <td>${t.id}</td>
+            <td>${t.supplier}</td>
+            <td>${t.date}</td>
+            <td>₱${t.total}</td>
+            <td><span class="status-badge ${statusClass}">${t.status}</span></td>
+            <td>
+              <button class="view-btn" onclick="viewReceipt('${t.fullId}')">
+                <i class="fas fa-eye"></i> View
+              </button>
+            </td>
+          </tr>`;
+      });
+    }
+
+function downloadPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  const currentUser = JSON.parse(localStorage.getItem("currentUser") || "{}");
+  const userName = currentUser.fullname || "Unknown User";
+
+  let filtered = allData;
+  const totalTransactions = filtered.length;
+  const totalAmount = filtered.reduce((sum, t) => sum + parseFloat(t.total), 0);
+
+  const statusCounts = {};
+  const supplierCounts = {};
+
+  filtered.forEach(t => {
+    statusCounts[t.status] = (statusCounts[t.status] || 0) + 1;
+    supplierCounts[t.supplier] = (supplierCounts[t.supplier] || 0) + 1;
+  });
+
+  const pageWidth = doc.internal.pageSize.getWidth();
+
+  const logoUrl = "assets/images/Minimalist_color_Canva-removebg-preview.png";
+
+  function loadImage(url) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.crossOrigin = "Anonymous";
+      img.onload = function () {
+        const canvas = document.createElement("canvas");
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0);
+        resolve(canvas.toDataURL("image/png"));
+      };
+      img.src = url;
+    });
+  }
+
+  loadImage(logoUrl).then(logoBase64 => {
+    const logoWidth = 25;
+    const logoHeight = 27;
+    const logoX = (pageWidth - logoWidth) / 2;
+    const logoY = 10;
+
+    doc.addImage(logoBase64, "PNG", logoX, logoY, logoWidth, logoHeight);
+
+    doc.setFontSize(16);
+    doc.setFont(undefined, "bold");
+    doc.setTextColor(47, 141, 70);
+    doc.text("Transaction History Report", 14, logoY + logoHeight + 15);
+
+    const currentDate = new Date();
+    doc.setFontSize(9);
+    doc.setFont(undefined, "normal");
+    doc.setTextColor(0, 0, 0);
+    doc.text(`Generated on: ${currentDate.toLocaleString()}`, 14, logoY + logoHeight + 22);
+    doc.text(`Generated by: ${userName}`, 14, logoY + logoHeight + 27);
+
+    let lineY = logoY + logoHeight + 32;
+
+    if (searchInput.value) {
+      doc.text(`Search: ${searchInput.value}`, 14, lineY);
+      lineY += 5;
+    }
+
+    doc.setDrawColor(200, 200, 200);
+    doc.line(14, lineY, pageWidth - 14, lineY);
+
+    const startY = lineY + 10;
+
+    const headers = [["Transaction ID", "Supplier", "Date", "Amount", "Status"]];
+    const data = filtered.map(t => [
+      t.id,
+      t.supplier,
+      t.date,
+      "PHP " + parseFloat(t.total).toFixed(2),
+      t.status
+    ]);
+
+    doc.autoTable({
+      head: headers,
+      body: data,
+      startY: startY,
+      styles: { fontSize: 8, cellPadding: 3 },
+      headStyles: {
+        fillColor: [47, 141, 70],
+        textColor: 255,
+        fontStyle: "bold"
+      },
+      alternateRowStyles: { fillColor: [240, 240, 240] }
+    });
+
+    doc.addPage();
+
+    doc.setFontSize(16);
+    doc.setFont(undefined, "bold");
+    doc.setTextColor(47, 141, 70);
+    doc.text("TRANSACTION SUMMARY", 14, 20);
+
+    doc.setFontSize(9);
+    doc.setFont(undefined, "normal");
+    doc.setTextColor(0, 0, 0);
+    doc.text(`Generated on: ${currentDate.toLocaleString()}`, 14, 27);
+    doc.text(`Generated by: ${userName}`, 14, 32);
+
+    doc.setDrawColor(200, 200, 200);
+    doc.line(14, 35, pageWidth - 14, 35);
+
+    const summaryHeaders = [["SUMMARY ITEM", "COUNT", "AMOUNT"]];
+
+    const summaryData = [
+      ["Total Transactions", totalTransactions.toString(), "PHP " + totalAmount.toFixed(2)],
+      ["", "", ""],
+      ["STATUS BREAKDOWN", "COUNT", "PERCENTAGE"]
+    ];
+
+    Object.entries(statusCounts).forEach(([status, count]) => {
+      const percent = totalTransactions > 0 ? ((count / totalTransactions) * 100).toFixed(1) + "%" : "0%";
+      summaryData.push([status, count.toString(), percent]);
+    });
+
+    summaryData.push(["", "", ""]);
+    summaryData.push(["SUPPLIER BREAKDOWN", "COUNT", "TOTAL AMOUNT"]);
+
+    const topSuppliers = Object.entries(supplierCounts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5);
+
+    topSuppliers.forEach(([supplier, count]) => {
+      const supplierTotal = filtered
+        .filter(t => t.supplier === supplier)
+        .reduce((sum, t) => sum + parseFloat(t.total), 0);
+
+      summaryData.push([supplier, count.toString(), "PHP " + supplierTotal.toFixed(2)]);
+    });
+
+    doc.autoTable({
+      head: summaryHeaders,
+      body: summaryData,
+      startY: 40,
+      styles: { fontSize: 9, cellPadding: 4 },
+      headStyles: {
+        fillColor: [47, 141, 70],
+        textColor: 255,
+        fontStyle: "bold"
+      },
+      alternateRowStyles: { fillColor: [248, 248, 248] }
+    });
+
+    const pageCount = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= pageCount; i++) {
+      doc.setPage(i);
+      doc.setFontSize(8);
+      doc.setTextColor(100, 100, 100);
+      doc.text(
+        `Page ${i} of ${pageCount}`,
+        doc.internal.pageSize.width / 2,
+        doc.internal.pageSize.height - 10,
+        { align: "center" }
+      );
+    }
+
+    const fileName = `transaction_history_${currentDate.toISOString().split("T")[0]}.pdf`;
+    doc.save(fileName);
+  });
+}
+
+    downloadPDFBtn.addEventListener("click", downloadPDF);
+
+    window.viewReceipt = function(id) {
+      const t = allData.find(x => x.fullId === id);
+      if (!t) return;
+
+      document.getElementById("supplierName").textContent = t.supplier;
+      document.getElementById("transactionDate").textContent = t.date;
+      document.getElementById("transactionTotal").textContent = t.total;
+
+      const statusElement = document.getElementById("transactionStatus");
+      statusElement.textContent = t.status;
+      statusElement.className = `status-badge status-${t.status.toLowerCase()}`;
+
+      const itemContainer = document.getElementById("itemList");
+      itemContainer.innerHTML = "";
+
+      if (t.items.length > 0) {
+        t.items.forEach(item => {
+          const div = document.createElement('div');
+          div.className = 'item';
+          div.innerHTML = `
+            <div class="item-name">${item.name}</div>
+            <div class="item-details">${item.qty} × PHP${item.price}</div>
+          `;
+          itemContainer.appendChild(div);
+        });
+      } else {
+        itemContainer.innerHTML = '<p>No items found</p>';
+      }
+
+      modal.style.display = "flex";
+    };
+
+    window.closeModal = () => modal.style.display = "none";
+
+    window.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+  </script>
+
+  <script type="module" src="logout.js"></script>
+</body>
+</html>

@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FindIt | Bulk Upload Products</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <style>
+    :root {
+      --primary: #2f8d46;
+      --primary-dark: #256f38;
+      --primary-light: #e8f5e9;
+      --text: #333333;
+      --text-light: #666666;
+      --text-lighter: #888888;
+      --bg: #f9fafb;
+      --card-bg: #ffffff;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      --shadow-light: 0 2px 10px rgba(0, 0, 0, 0.05);
+      --radius: 12px;
+      --transition: all 0.3s ease;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 30px auto;
+      background: var(--card-bg);
+      padding: 30px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    h2 {
+      text-align: center;
+      color: var(--primary);
+      margin-bottom: 25px;
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .instructions {
+      background: var(--primary-light);
+      padding: 20px;
+      border-radius: var(--radius);
+      margin-bottom: 25px;
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .instructions strong {
+      color: var(--primary-dark);
+      display: block;
+      margin-bottom: 8px;
+      font-size: 16px;
+    }
+
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #0a58ca;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: var(--radius);
+      text-decoration: none;
+      font-weight: 600;
+      margin-bottom: 20px;
+      transition: var(--transition);
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .download-btn:hover {
+      background: #084298;
+      transform: translateY(-2px);
+    }
+
+    .file-upload {
+      border: 2px dashed #cfcfcf;
+      padding: 40px 20px;
+      text-align: center;
+      border-radius: var(--radius);
+      color: var(--text-light);
+      cursor: pointer;
+      font-weight: 600;
+      position: relative;
+      transition: var(--transition);
+      background: var(--bg);
+    }
+
+    .file-upload:hover, 
+    .file-upload.dragover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .file-upload.has-file {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .file-info {
+      display: none;
+      margin-top: 15px;
+      padding: 10px;
+      background: white;
+      border-radius: 8px;
+      border: 1px solid #e0e0e0;
+    }
+
+    .file-info.has-file {
+      display: block;
+    }
+
+    .file-name {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .remove-file {
+      background: #dc3545;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+
+    .remove-file:hover {
+      background: #c82333;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .table-container {
+      overflow-x: auto;
+      margin-top: 25px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-light);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--card-bg);
+      min-width: 700px;
+    }
+
+    th, td {
+      border: 1px solid #e6e6e6;
+      padding: 12px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    tr:nth-child(even) {
+      background: var(--bg);
+    }
+
+    img.thumb {
+      width: 60px;
+      height: 60px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #eee;
+    }
+
+    #uploadBtn {
+      display: none;
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 28px;
+      border: 0;
+      border-radius: var(--radius);
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: var(--transition);
+      font-size: 16px;
+      width: auto;
+      min-width: 200px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    #uploadBtn:hover:not(:disabled) {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+
+    #uploadBtn:disabled {
+      background: var(--text-lighter);
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    #progress {
+      margin-top: 15px;
+      color: var(--primary);
+      font-weight: 700;
+      text-align: center;
+      padding: 10px;
+    }
+
+    #message {
+      margin-top: 20px;
+      text-align: center;
+      font-weight: 700;
+      color: #155724;
+    }
+
+    .small {
+      font-size: 13px;
+      color: var(--text-light);
+      margin-top: 8px;
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 20px;
+      gap: 12px;
+    }
+
+    .pagination button {
+      padding: 10px 16px;
+      border: 1px solid #ddd;
+      background: white;
+      cursor: pointer;
+      border-radius: var(--radius);
+      transition: var(--transition);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .pagination button:hover:not(:disabled) {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .pagination button:disabled {
+      background: #f1f1f1;
+      color: #999;
+      cursor: not-allowed;
+      border-color: #ddd;
+    }
+
+    .pagination-info {
+      font-size: 14px;
+      color: var(--text-light);
+      font-weight: 600;
+    }
+
+    .back-btn {
+      background: #6c757d;
+      color: #fff;
+      padding: 12px 24px;
+      border: 0;
+      border-radius: var(--radius);
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 25px;
+      transition: var(--transition);
+      text-decoration: none;
+      font-size: 15px;
+      display: inline-block;
+      text-align: center;
+    }
+
+    .back-btn:hover {
+      background: #5a6268;
+      transform: translateY(-2px);
+    }
+
+    .summary-info {
+      background: var(--primary-light);
+      padding: 15px 20px;
+      border-radius: var(--radius);
+      margin: 20px 0;
+      text-align: center;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .button-container {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin-top: 25px;
+      flex-wrap: wrap;
+    }
+
+    .upload-btn-container {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        margin: 0 auto;
+        padding: 20px;
+        border-radius: 0;
+        box-shadow: none;
+        min-height: calc(100vh - 60px);
+      }
+
+      h2 {
+        font-size: 24px;
+        margin-bottom: 20px;
+      }
+
+      .instructions {
+        padding: 15px;
+        font-size: 14px;
+      }
+
+      .file-upload {
+        padding: 30px 15px;
+      }
+
+      table {
+        font-size: 13px;
+        min-width: 600px;
+      }
+
+      th, td {
+        padding: 8px 6px;
+      }
+
+      img.thumb {
+        width: 50px;
+        height: 50px;
+      }
+
+      .pagination button {
+        padding: 8px 12px;
+        font-size: 13px;
+      }
+
+      .button-container {
+        flex-direction: column;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .download-btn, 
+      .back-btn {
+        width: auto;
+        min-width: 200px;
+        justify-content: center;
+      }
+
+      #uploadBtn {
+        width: auto;
+        min-width: 200px;
+        padding: 12px 20px;
+      }
+
+      .table-container {
+        margin: 15px -15px;
+        border-radius: 0;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 15px;
+      }
+
+      h2 {
+        font-size: 22px;
+      }
+
+      .file-upload {
+        padding: 25px 10px;
+      }
+
+      table {
+        font-size: 12px;
+        min-width: 550px;
+      }
+
+      th, td {
+        padding: 6px 4px;
+      }
+
+      .pagination {
+        gap: 8px;
+      }
+
+      .pagination button {
+        padding: 6px 10px;
+        font-size: 12px;
+      }
+
+      .download-btn, 
+      .back-btn, 
+      #uploadBtn {
+        min-width: 180px;
+        padding: 10px 16px;
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="mobile-navbar">
+  <div class="nav-content">
+    <button class="sidebar-toggle" id="mobileSidebarToggle">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <div class="mobile-profile-section">
+      <button class="mobile-profile-btn" id="mobileProfileBtn">
+        <i class="fas fa-user-circle"></i>
+      </button>
+      <div class="mobile-profile-dropdown" id="mobileProfileDropdown">
+        <div class="user-info">
+          <div class="greeting" id="mobileUserGreeting">Hi, Supplier</div>
+          <div class="role" id="mobileUserRole">Supplier</div>
+        </div>
+        <button class="dropdown-item" id="mobileMyProfileBtn">
+          <i class="fas fa-user"></i> My Profile
+        </button>
+        <button class="dropdown-item" id="mobileLogoutBtn">
+          <i class="fas fa-sign-out-alt"></i> Log Out
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="sidebar" id="sidebar">
+  <div class="logo">
+    <img src="assets/images/Minimalist_color_Canva-removebg-preview.png" alt="FindIt Logo" />
+  </div>
+  <div class="menu">
+    <a href="supplier-home.html"><i class="fas fa-home"></i> Home</a>
+    <a href="supplier-messages.html"><i class="fas fa-envelope"></i> Messages</a>
+    <a href="supplier-transaction.html"><i class="fas fa-receipt"></i> Transactions</a>
+  </div>
+</div>
+
+<div class="main-content">
+  <div class="header">
+    <div class="profile-section">
+      <button class="profile-btn" id="profileBtn">
+        <i class="fas fa-user-circle"></i>
+      </button>
+      <div class="profile-dropdown" id="profileDropdown">
+        <div class="user-info">
+          <div class="greeting" id="userGreeting">Hi, Supplier</div>
+          <div class="role" id="userRole">Supplier</div>
+        </div>
+        <button class="dropdown-item" id="myProfileBtn">
+          <i class="fas fa-user"></i> My Profile
+        </button>
+        <button class="dropdown-item" id="logoutBtn">
+          <i class="fas fa-sign-out-alt"></i> Log Out
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <h2>Bulk Upload Products</h2>
+
+    <div class="instructions">
+      <strong>Quick Instructions</strong>
+      • Only CSV files accepted. If your file is in Excel or Google Sheets: File → Download → Comma-separated values (.csv).<br>
+      • Required columns: Product Name, Category, Price, Packaging, ImageURL, Stock, Expiry Date<br>
+      • The ImageURL can be any public image link (Firebase Storage, Imgur, etc.).<br>
+      • This uploader automatically cleans messy data and fills missing values. You'll see a preview before uploading.
+    </div>
+
+    <div class="button-container">
+      <button id="downloadSample" class="download-btn">
+        <i class="fas fa-download"></i> Download Sample CSV
+      </button>
+    </div>
+
+    <div class="file-upload" id="dropZone">
+      <i class="fas fa-cloud-upload-alt" style="font-size: 48px; margin-bottom: 15px; color: var(--primary);"></i>
+      <div style="font-size: 18px; margin-bottom: 10px;">Click to choose CSV or drag & drop it here</div>
+      <div class="small">Accepted: .csv only — auto-detects headers and cleans values.</div>
+      <input type="file" id="csvFile" accept=".csv">
+    </div>
+
+    <div class="file-info" id="fileInfo">
+      <div class="file-name">
+        <span id="fileName">No file selected</span>
+        <button class="remove-file" id="removeFile">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="summaryInfo" class="summary-info" style="display:none;"></div>
+
+    <div class="table-container">
+      <table id="previewTable" style="display:none;">
+        <thead>
+          <tr>
+            <th>Product Name</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Packaging</th>
+            <th>Stock</th>
+            <th>Expiry Date</th>
+            <th>Image</th>
+          </tr>
+        </thead>
+        <tbody id="previewTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="pagination" id="paginationControls" style="display:none;">
+      <button id="prevPage" disabled><i class="fas fa-chevron-left"></i> Previous</button>
+      <span class="pagination-info" id="pageInfo">Page 1 of 1</span>
+      <button id="nextPage" disabled>Next <i class="fas fa-chevron-right"></i></button>
+    </div>
+
+    <div class="upload-btn-container">
+      <button id="uploadBtn">
+        <i class="fas fa-upload"></i> Upload Products
+      </button>
+    </div>
+
+    <div id="progress"></div>
+    <div id="message"></div>
+
+    <div class="button-container">
+      <a href="supplier-home.html" class="back-btn">
+        Back to Home
+      </a>
+    </div>
+  </div>
+</div>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+  import { getFirestore, collection, addDoc, serverTimestamp, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDzCYriiINDxB0lTzkOR3_1po8QE3VgBi0",
+    authDomain: "findit-auth-cc584.firebaseapp.com",
+    projectId: "findit-auth-cc584",
+    storageBucket: "findit-auth-cc584.appspot.com",
+    messagingSenderId: "840740649159",
+    appId: "1:840740649159:web:7860da2f934b76587b26e2"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const mobileSidebarToggle = document.getElementById("mobileSidebarToggle");
+  const sidebar = document.getElementById("sidebar");
+  const sidebarOverlay = document.getElementById("sidebarOverlay");
+
+  const mobileProfileBtn = document.getElementById("mobileProfileBtn");
+  const mobileProfileDropdown = document.getElementById("mobileProfileDropdown");
+  const mobileMyProfileBtn = document.getElementById("mobileMyProfileBtn");
+
+  const profileBtn = document.getElementById("profileBtn");
+  const profileDropdown = document.getElementById("profileDropdown");
+  const myProfileBtn = document.getElementById("myProfileBtn");
+
+  const csvFile = document.getElementById('csvFile');
+  const dropZone = document.getElementById('dropZone');
+  const fileInfo = document.getElementById('fileInfo');
+  const fileName = document.getElementById('fileName');
+  const removeFile = document.getElementById('removeFile');
+  const previewTable = document.getElementById('previewTable');
+  const previewTableBody = document.getElementById('previewTableBody');
+  const uploadBtn = document.getElementById('uploadBtn');
+  const progressDiv = document.getElementById('progress');
+  const messageDiv = document.getElementById('message');
+  const downloadSample = document.getElementById('downloadSample');
+  const summaryInfo = document.getElementById('summaryInfo');
+  const paginationControls = document.getElementById('paginationControls');
+  const prevPage = document.getElementById('prevPage');
+  const nextPage = document.getElementById('nextPage');
+  const pageInfo = document.getElementById('pageInfo');
+
+  let cleanedData = [];
+  let currentUserUid = null;
+  let currentFileName = '';
+
+  let currentPage = 1;
+  const productsPerPage = 5;
+
+  mobileSidebarToggle.addEventListener("click", () => {
+    sidebar.classList.add("active");
+    document.body.classList.add("sidebar-active");
+  });
+
+  sidebarOverlay.addEventListener("click", () => {
+    sidebar.classList.remove("active");
+    document.body.classList.remove("sidebar-active");
+  });
+
+  document.querySelectorAll('.sidebar .menu a').forEach(link => {
+    link.addEventListener('click', () => {
+      sidebar.classList.remove("active");
+      document.body.classList.remove("sidebar-active");
+    });
+  });
+
+  mobileProfileBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    mobileProfileDropdown.classList.toggle('show');
+  });
+
+  profileBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    profileDropdown.classList.toggle('show');
+  });
+
+  document.addEventListener('click', () => {
+    mobileProfileDropdown.classList.remove('show');
+    profileDropdown.classList.remove('show');
+  });
+
+  mobileProfileDropdown.addEventListener('click', (e) => e.stopPropagation());
+  profileDropdown.addEventListener('click', (e) => e.stopPropagation());
+
+  mobileMyProfileBtn.addEventListener('click', () => {
+    window.location.href = 'supplier-profile-page.html';
+  });
+
+  myProfileBtn.addEventListener('click', () => {
+    window.location.href = 'supplier-profile-page.html';
+  });
+
+  function updateProfileIcons(photoUrl) {
+    const desktopIcon = document.querySelector('.profile-btn i');
+    const mobileIcon = document.querySelector('.mobile-profile-btn i');
+
+    [desktopIcon, mobileIcon].forEach(icon => {
+      if (icon && photoUrl && !photoUrl.includes('via.placeholder.com')) {
+        icon.className = '';
+        icon.style.backgroundImage = `url(${photoUrl})`;
+        icon.style.backgroundSize = 'cover';
+        icon.style.backgroundPosition = 'center';
+        icon.style.width = '32px';
+        icon.style.height = '32px';
+        icon.style.borderRadius = '50%';
+        icon.style.display = 'inline-block';
+      }
+    });
+  }
+
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      currentUserUid = user.uid;
+
+      try {
+        const userDoc = await getDoc(doc(db, "users", user.uid));
+        if (userDoc.exists()) {
+          const userData = userDoc.data();
+          const firstName = userData.fullname ? userData.fullname.split(' ')[0] : 'Supplier';
+
+          document.getElementById('userGreeting').textContent = `Hi, ${firstName}`;
+          document.getElementById('mobileUserGreeting').textContent = `Hi, ${firstName}`;
+
+          if (userData.profilePhoto) {
+            updateProfileIcons(userData.profilePhoto);
+          }
+        } else {
+          document.getElementById('userGreeting').textContent = 'Hi, Supplier';
+          document.getElementById('mobileUserGreeting').textContent = 'Hi, Supplier';
+        }
+      } catch (error) {
+        console.error("Error loading user profile:", error);
+        document.getElementById('userGreeting').textContent = 'Hi, Supplier';
+        document.getElementById('mobileUserGreeting').textContent = 'Hi, Supplier';
+      }
+    } else {
+      console.log("No user logged in - logout.js will handle navigation");
+    }
+  });
+
+  removeFile.addEventListener('click', () => {
+    resetFileUpload();
+  });
+
+  function resetFileUpload() {
+    csvFile.value = '';
+    cleanedData = [];
+    previewTableBody.innerHTML = '';
+    messageDiv.textContent = '';
+    previewTable.style.display = 'none';
+    uploadBtn.style.display = 'none';
+    paginationControls.style.display = 'none';
+    summaryInfo.style.display = 'none';
+    fileInfo.classList.remove('has-file');
+    dropZone.classList.remove('has-file');
+    fileName.textContent = 'No file selected';
+    currentFileName = '';
+    currentPage = 1;
+  }
+
+  dropZone.addEventListener('click', () => csvFile.click());
+  csvFile.addEventListener('change', (e) => handleFile(e.target.files[0]));
+
+  ['dragenter','dragover'].forEach(evt => dropZone.addEventListener(evt, e => {
+    e.preventDefault();
+    dropZone.classList.add('dragover');
+  }));
+
+  ['dragleave','drop'].forEach(evt => dropZone.addEventListener(evt, e => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+  }));
+
+  dropZone.addEventListener('drop', (e) => {
+    const file = e.dataTransfer.files?.[0];
+    if (file) handleFile(file);
+  });
+
+  function handleFile(file) {
+    if (!file.name.toLowerCase().endsWith('.csv')) {
+      alert('⚠️ Please upload a .csv file only.');
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert("⚠️ File size too large. Please upload a CSV file smaller than 5MB.");
+      return;
+    }
+
+    currentFileName = file.name;
+    fileName.textContent = file.name;
+    fileInfo.classList.add('has-file');
+    dropZone.classList.add('has-file');
+
+    cleanedData = [];
+    previewTableBody.innerHTML = '';
+    messageDiv.textContent = '';
+    previewTable.style.display = 'none';
+    uploadBtn.style.display = 'none';
+    paginationControls.style.display = 'none';
+    summaryInfo.style.display = 'none';
+    currentPage = 1;
+
+    const reader = new FileReader();
+    reader.onload = (e) => parseCSV(e.target.result);
+    reader.readAsText(file, 'utf-8');
+  }
+
+  function parseCSV(text) {
+    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (lines.length < 2) {
+      alert("⚠️ No data rows found.");
+      resetFileUpload();
+      return;
+    }
+
+    if (lines.length > 1000) {
+      alert("⚠️ CSV file too large. Please limit to 1000 products or split into multiple files.");
+      resetFileUpload();
+      return;
+    }
+
+    let headerIndex = 0, bestScore = 0;
+    const keywords = ["product","name","category","price","stock","packaging","image","expiry"];
+
+    lines.forEach((line, i) => {
+      const cols = splitCSVLine(line);
+      const score = cols.reduce((acc, cell) =>
+        acc + (keywords.some(k => cell.toLowerCase().includes(k)) ? 1 : 0), 0);
+      if (score > bestScore) { bestScore = score; headerIndex = i; }
+    });
+
+    const headers = splitCSVLine(lines[headerIndex]).map(h => h.trim().toLowerCase());
+    const dataRows = lines.slice(headerIndex + 1);
+
+    cleanedData = [];
+    dataRows.forEach((line) => {
+      const cols = splitCSVLine(line).map(c => c.trim());
+      if (cols.every(c => !c)) return;
+      const row = {}; headers.forEach((h, idx) => row[h] = cols[idx] || "");
+
+      const name = firstNonEmpty(row, ["product name","name"]);
+      if (!name) return;
+
+      let expiryDate = firstNonEmpty(row, ["expirydate","expiry date","expiry_date","expiry"]) || null;
+      let expiryDisplay = 'Not set';
+      if (expiryDate) {
+        const exp = new Date(expiryDate);
+        if (!isNaN(exp.getTime())) {
+          expiryDisplay = exp.toLocaleDateString();
+        }
+      }
+
+      cleanedData.push({
+        name: name.trim(),
+        category: capitalize(firstNonEmpty(row, ["category","type"]) || "Uncategorized"),
+        price: parseFloat((firstNonEmpty(row, ["price","cost"]) || "0").replace(/[^0-9.]/g,'')) || 0,
+        packaging: capitalize(firstNonEmpty(row, ["packaging","package","pack"]) || "Per Piece"),
+        stock: parseInt(firstNonEmpty(row, ["stock","quantity","qty","inventory"]) || "0") || 0,
+        expiryDate: expiryDate,
+        expiryDisplay: expiryDisplay,
+        imageUrl: firstNonEmpty(row, ["imageurl","image url","image_url","image","img","photo","picture","product image"]) || "https://via.placeholder.com/150?text=No+Image"
+      });
+    });
+
+    if (!cleanedData.length) {
+      alert("⚠️ No valid products found.");
+      resetFileUpload();
+      return;
+    }
+
+    summaryInfo.textContent = ` Found ${cleanedData.length} products to upload`;
+    summaryInfo.style.display = 'block';
+
+    renderPreview();
+    uploadBtn.style.display = 'block';
+  }
+
+  function splitCSVLine(line) {
+    const res = []; let cur = '', inQuotes = false;
+    for (let ch of line) {
+      if (ch === '"') { inQuotes = !inQuotes; continue; }
+      if (ch === ',' && !inQuotes) { res.push(cur); cur=''; continue; }
+      cur += ch;
+    }
+    res.push(cur); return res;
+  }
+
+  function firstNonEmpty(obj, keys) {
+    for (const k of keys) {
+      if (obj[k]?.trim()) return obj[k];
+    }
+    return '';
+  }
+
+  function capitalize(str) {
+    return str.split(' ')
+      .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+      .join(' ');
+  }
+
+  function renderPreview() {
+    const totalPages = Math.ceil(cleanedData.length / productsPerPage);
+    const startIndex = (currentPage - 1) * productsPerPage;
+    const endIndex = startIndex + productsPerPage;
+    const currentProducts = cleanedData.slice(startIndex, endIndex);
+
+    prevPage.disabled = currentPage === 1;
+    nextPage.disabled = currentPage === totalPages || totalPages === 0;
+    pageInfo.textContent = `Page ${currentPage} of ${totalPages}`;
+
+    previewTableBody.innerHTML = currentProducts.map(p => `
+      <tr>
+        <td>${p.name}</td>
+        <td>${p.category}</td>
+        <td>₱${p.price.toFixed(2)}</td>
+        <td>${p.packaging}</td>
+        <td>${p.stock}</td>
+        <td>${p.expiryDisplay}</td>
+        <td><img src="${p.imageUrl}" class="thumb" alt="Image" onerror="this.src='https://via.placeholder.com/50?text=No+Image'; this.onerror=null;"></td>
+      </tr>`).join('');
+
+    previewTable.style.display = 'table';
+    paginationControls.style.display = 'flex';
+  }
+
+  prevPage.addEventListener('click', () => {
+    if (currentPage > 1) {
+      currentPage--;
+      renderPreview();
+    }
+  });
+
+  nextPage.addEventListener('click', () => {
+    const totalPages = Math.ceil(cleanedData.length / productsPerPage);
+    if (currentPage < totalPages) {
+      currentPage++;
+      renderPreview();
+    }
+  });
+
+  uploadBtn.addEventListener('click', async () => {
+    if (!cleanedData.length) {
+      alert("⚠️ No products to upload.");
+      return;
+    }
+
+    if (!currentUserUid) {
+      alert("⚠️ Please log in first.");
+      return;
+    }
+
+    uploadBtn.disabled = true;
+    uploadBtn.textContent = "Uploading...";
+    progressDiv.textContent = `Uploading 0/${cleanedData.length}...`;
+
+    let success = 0;
+    let errors = [];
+
+    for (let i = 0; i < cleanedData.length; i++) {
+      try {
+        await addDoc(collection(db, "products"), {
+          name: cleanedData[i].name,
+          category: cleanedData[i].category,
+          price: cleanedData[i].price,
+          packaging: cleanedData[i].packaging,
+          stock: cleanedData[i].stock,
+          expiryDate: cleanedData[i].expiryDate,
+          imageUrl: cleanedData[i].imageUrl,
+          supplierId: currentUserUid,
+          availability: cleanedData[i].stock > 0 ? "In Stock" : "Out of Stock",
+          createdAt: serverTimestamp()
+        });
+        success++;
+      } catch (err) {
+        console.error("Upload failed:", err);
+        errors.push(`Row ${i + 1}: ${cleanedData[i].name} - ${err.message}`);
+      }
+
+      progressDiv.textContent = `Uploading ${i + 1}/${cleanedData.length}...`;
+    }
+
+    progressDiv.textContent = '';
+
+    if (errors.length > 0) {
+      messageDiv.innerHTML = `
+        <div style="color: #856404; background: #fff3cd; padding: 15px; border-radius: 8px;">
+          <strong>Upload completed with errors:</strong><br>
+          ✅ ${success} products uploaded successfully<br>
+          ❌ ${errors.length} products failed<br>
+          <details style="margin-top: 10px;">
+            <summary style="cursor: pointer; font-weight: 600;">Show error details</summary>
+            <div style="margin-top: 10px; font-size: 14px;">
+              ${errors.slice(0, 5).map(err => `• ${err}`).join('<br>')}
+              ${errors.length > 5 ? `<br>... and ${errors.length - 5} more errors` : ''}
+            </div>
+          </details>
+        </div>`;
+    } else {
+      messageDiv.innerHTML = `
+        <div style="color: #155724; background: #d4edda; padding: 15px; border-radius: 8px;">
+          <strong>✅ Upload complete!</strong> ${success} product(s) added successfully. Redirecting...
+        </div>`;
+      setTimeout(() => window.location.href = "supplier-home.html", 2000);
+    }
+
+    uploadBtn.disabled = false;
+    uploadBtn.innerHTML = '<i class="fas fa-upload"></i> Upload Products';
+  });
+
+  downloadSample.addEventListener('click', (e) => {
+    e.preventDefault();
+    const sample =
+      "Product Name,Category,Price,Packaging,Image URL,Stock,Expiry Date\n" +
+      "Dutch Mill Yogurt Drink,Beverages,45.00,Per Bottle,https://via.placeholder.com/150,20,2024-12-31\n" +
+      "555 Tuna Bicol Express,Canned Goods,28.50,Per Can,https://via.placeholder.com/150,50,2025-06-30\n" +
+      "Gardenia Bread Loaf,Bakery,75.00,Per Pack,https://via.placeholder.com/150,0,2024-03-15\n" +
+      "Nescafe Classic Coffee,Beverages,120.00,Per Jar,https://via.placeholder.com/150,15,2025-12-31\n" +
+      "Silver Swan Soy Sauce,Condiments,25.75,Per Bottle,https://via.placeholder.com/150,100,2026-01-31";
+
+    const blob = new Blob([sample], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'findit_products_template.csv';
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  });
+  </script>
+
+  <script type="module" src="logout.js"></script> 
+</body> 
+</html>

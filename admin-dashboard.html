@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindIt | Admin Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script type="module" src="logout.js"></script>
+
+  <style>
+    .main {
+      flex: 1;
+      margin-left: 240px;
+      padding: 30px;
+      transition: margin-left 0.4s ease;
+      width: 100%;
+      min-height: 100vh;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 25px;
+      margin-bottom: 35px;
+    }
+
+    .card {
+      background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+      border-radius: 16px;
+      padding: 25px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+    }
+
+    .card h4 {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 8px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .card h2 {
+      font-size: 36px;
+      color: #2f8d46;
+      margin: 10px 0 15px;
+      font-weight: 700;
+    }
+
+    .card p {
+      font-size: 13px;
+      color: #888;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .card i { 
+      color: #2f8d46; 
+      font-size: 14px;
+    }
+
+    .charts {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 30px;
+    }
+
+    .chart-box {
+      background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+      border-radius: 16px;
+      padding: 25px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      transition: transform 0.3s ease;
+    }
+
+    .chart-box:hover {
+      transform: translateY(-5px);
+    }
+
+    .chart-box h3 {
+      font-size: 18px;
+      color: #2f8d46;
+      margin-bottom: 20px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chart-box h3 i {
+      font-size: 20px;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 300px;
+      width: 100%;
+    }
+
+    canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .status-up {
+      color: #2f8d46;
+    }
+
+    .status-down {
+      color: #e74c3c;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card, .chart-box {
+      animation: fadeIn 0.6s ease-out;
+    }
+
+    @media (max-width: 1024px) {
+      .charts { 
+        grid-template-columns: 1fr; 
+        gap: 20px;
+      }
+      
+      .chart-container {
+        height: 250px;
+      }
+      
+      .cards {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .main {
+        margin-left: 0;
+        padding: 20px 15px;
+      }
+      
+      .cards {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+      }
+      
+      .card {
+        padding: 20px;
+      }
+      
+      .card h2 {
+        font-size: 32px;
+      }
+      
+      .chart-box {
+        padding: 20px;
+      }
+      
+      .chart-container {
+        height: 200px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .main {
+        padding: 15px 10px;
+      }
+      
+      .cards {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+      
+      .card {
+        padding: 15px;
+      }
+      
+      .card h2 {
+        font-size: 28px;
+      }
+      
+      .card h4 {
+        font-size: 13px;
+      }
+      
+      .chart-box {
+        padding: 15px;
+      }
+      
+      .chart-box h3 {
+        font-size: 16px;
+      }
+      
+      .chart-container {
+        height: 180px;
+      }
+    }
+    
+    @media (max-width: 360px) {
+      .cards {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="mobile-navbar">
+    <div class="nav-content">
+      <button class="sidebar-toggle" id="mobileSidebarToggle">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <div class="nav-title"></div>
+      <div class="mobile-profile-section">
+        <button class="mobile-profile-btn" id="mobileProfileBtn">
+          <i class="fas fa-user-circle"></i>
+        </button>
+        <div class="mobile-profile-dropdown" id="mobileProfileDropdown">
+          <div class="user-info">
+            <div class="greeting" id="mobileUserGreeting">Hi, Admin</div>
+            <div class="role" id="mobileUserRole">Admin</div>
+          </div>
+          <button class="dropdown-item" id="mobileMyProfileBtn">
+            <i class="fas fa-user"></i> My Profile
+          </button>
+          <button class="dropdown-item" id="mobileLogoutBtn">
+            <i class="fas fa-sign-out-alt"></i> Log Out
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="sidebar" id="sidebar">
+    <div class="logo">
+      <img src="assets/images/Minimalist_color_Canva-removebg-preview.png" alt="FindIt Logo" />
+    </div>
+    <div class="menu">
+      <a href="admin-dashboard.html" class="active"><i class="fas fa-chart-line"></i> Dashboard</a>
+      <a href="admin-user-management.html"><i class="fas fa-users"></i> User Management</a>
+      <a href="admin-monitor-products.html"><i class="fas fa-boxes"></i> Product Oversight</a>
+      <a href="admin-reports.html"><i class="fas fa-file-alt"></i> Complaints</a>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="header">
+      <div class="profile-section">
+        <button class="profile-btn" id="profileBtn">
+          <i class="fas fa-user-circle"></i>
+        </button>
+        <div class="profile-dropdown" id="profileDropdown">
+          <div class="user-info">
+            <div class="greeting" id="userGreeting">Hi, Admin</div>
+            <div class="role" id="userRole">Admin</div>
+          </div>
+          <button class="dropdown-item" id="myProfileBtn">
+            <i class="fas fa-user"></i> My Profile
+          </button>
+          <button class="dropdown-item" id="logoutBtn">
+            <i class="fas fa-sign-out-alt"></i> Log Out
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <h4>Total Products Listed</h4>
+        <h2 id="totalProducts">0</h2>
+        <p><i class="fas fa-check-circle"></i> Verified Supplier Products</p>
+      </div>
+      <div class="card">
+        <h4>Total Registered Retailers</h4>
+        <h2 id="totalRetailers">0</h2>
+        <p><i class="fas fa-chart-line status-up"></i> Live Count</p>
+      </div>
+      <div class="card">
+        <h4>Total Registered Suppliers</h4>
+        <h2 id="totalSuppliers">0</h2>
+        <p><i class="fas fa-chart-line status-up"></i> Live Count</p>
+      </div>
+      <div class="card">
+        <h4>Total Complaints Submitted</h4>
+        <h2 id="totalReports">0</h2>
+        <p><i class="fas fa-chart-line status-up"></i> Live Count</p>
+      </div>
+    </div>
+
+    <div class="charts">
+      <div class="chart-box">
+        <h3><i class="fas fa-chart-area"></i> Products Uploaded (Last 6 Months)</h3>
+        <div class="chart-container">
+          <canvas id="areaChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-box">
+        <h3><i class="fas fa-chart-pie"></i> User Distribution</h3>
+        <div class="chart-container">
+          <canvas id="pieChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const mobileSidebarToggle = document.getElementById("mobileSidebarToggle");
+    const sidebar = document.getElementById("sidebar");
+    const sidebarOverlay = document.getElementById("sidebarOverlay");
+    const body = document.body;
+    
+    const mobileProfileBtn = document.getElementById("mobileProfileBtn");
+    const mobileProfileDropdown = document.getElementById("mobileProfileDropdown");
+    const mobileMyProfileBtn = document.getElementById("mobileMyProfileBtn");
+    
+    const profileBtn = document.getElementById("profileBtn");
+    const profileDropdown = document.getElementById("profileDropdown");
+    const myProfileBtn = document.getElementById("myProfileBtn");
+
+    mobileSidebarToggle.addEventListener("click", () => {
+      if (window.innerWidth <= 768) {
+        sidebar.classList.add("active");
+        body.classList.add("sidebar-active");
+      }
+    });
+
+    sidebarOverlay.addEventListener("click", () => {
+      sidebar.classList.remove("active");
+      body.classList.remove("sidebar-active");
+    });
+
+    const menuLinks = document.querySelectorAll('.sidebar .menu a');
+    menuLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        if (window.innerWidth <= 768) {
+          sidebar.classList.remove("active");
+          body.classList.remove("sidebar-active");
+        }
+      });
+    });
+
+    mobileProfileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      mobileProfileDropdown.classList.toggle('show');
+    });
+
+    profileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      profileDropdown.classList.toggle('show');
+    });
+
+    document.addEventListener('click', () => {
+      mobileProfileDropdown.classList.remove('show');
+      profileDropdown.classList.remove('show');
+    });
+
+    mobileProfileDropdown.addEventListener('click', (e) => e.stopPropagation());
+    profileDropdown.addEventListener('click', (e) => e.stopPropagation());
+
+    mobileMyProfileBtn.addEventListener('click', () => {
+      window.location.href = 'admin-profile.html';
+      mobileProfileDropdown.classList.remove('show');
+    });
+
+    myProfileBtn.addEventListener('click', () => {
+      window.location.href = 'admin-profile.html';
+      profileDropdown.classList.remove('show');
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 768) {
+        sidebar.classList.remove("active");
+        body.classList.remove("sidebar-active");
+      }
+    });
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getFirestore, collection, getDocs, query, where, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDzCYriiINDxB0lTzkOR3_1po8QE3VgBi0",
+      authDomain: "findit-auth-cc584.firebaseapp.com",
+      projectId: "findit-auth-cc584",
+      storageBucket: "findit-auth-cc584.appspot.com",
+      messagingSenderId: "840740649159",
+      appId: "1:840740649159:web:7860da2f934b76587b26e2"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    let areaChartInstance = null;
+    let pieChartInstance = null;
+
+    async function loadUserProfile() {
+      try {
+        const user = auth.currentUser;
+        if (!user) return;
+
+        const userRef = doc(db, "users", user.uid);
+        const userSnap = await getDoc(userRef);
+        
+        if (userSnap.exists()) {
+          const userData = userSnap.data();
+          const firstName = userData.fullname ? userData.fullname.split(' ')[0] : 'Admin';
+
+          document.getElementById("userGreeting").textContent = `Hi, ${firstName}`;
+          document.getElementById("mobileUserGreeting").textContent = `Hi, ${firstName}`;
+
+          if (userData.profilePhoto && !userData.profilePhoto.includes('via.placeholder.com')) {
+            updateProfileIcons(userData.profilePhoto);
+          }
+        }
+      } catch (error) {
+        console.error("Error loading user profile:", error);
+      }
+    }
+
+    function updateProfileIcons(photoUrl) {
+      const desktopIcon = document.querySelector('.profile-btn i');
+      const mobileIcon = document.querySelector('.mobile-profile-btn i');
+      
+      [desktopIcon, mobileIcon].forEach(icon => {
+        if (icon && photoUrl && !photoUrl.includes('via.placeholder.com')) {
+          icon.className = '';
+          icon.style.backgroundImage = `url(${photoUrl})`;
+          icon.style.backgroundSize = 'cover';
+          icon.style.backgroundPosition = 'center';
+          icon.style.width = '32px';
+          icon.style.height = '32px';
+          icon.style.borderRadius = '50%';
+          icon.style.display = 'inline-block';
+        }
+      });
+    }
+
+    async function countTotalComplaints() {
+      try {
+        const reportsSnap = await getDocs(collection(db, "reports"));
+        const totalComplaints = reportsSnap.size;
+        document.getElementById("totalReports").textContent = totalComplaints;
+      } catch (error) {
+        console.error("Error counting complaints:", error);
+        document.getElementById("totalReports").textContent = "0";
+      }
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        await loadUserProfile();
+        loadDashboardData();
+        setInterval(loadDashboardData, 30000);
+      }
+    });
+
+    async function loadDashboardData() {
+      await loadUserStats();
+      await countVerifiedSupplierProducts();
+      await countTotalComplaints();
+    }
+
+    async function loadUserStats() {
+      const usersSnap = await getDocs(collection(db, "users"));
+      let totalRetailers = 0, totalSuppliers = 0;
+
+      usersSnap.forEach((doc) => {
+        const data = doc.data();
+        if (data.role === "retailer") totalRetailers++;
+        if (data.role === "supplier") totalSuppliers++;
+      });
+
+      document.getElementById("totalRetailers").textContent = totalRetailers;
+      document.getElementById("totalSuppliers").textContent = totalSuppliers;
+      updatePieChart(totalRetailers, totalSuppliers);
+    }
+
+    async function countVerifiedSupplierProducts() {
+      try {
+        const supplierQuery = query(collection(db, "users"), where("role", "==", "supplier"));
+        const supplierSnapshot = await getDocs(supplierQuery);
+        const supplierIds = supplierSnapshot.docs.map(doc => doc.id);
+
+        const productSnapshot = await getDocs(collection(db, "products"));
+        const verifiedProducts = productSnapshot.docs
+          .map(doc => doc.data())
+          .filter(data => supplierIds.includes(data.supplierId));
+
+        document.getElementById("totalProducts").textContent = verifiedProducts.length;
+        updateAreaChart(verifiedProducts);
+      } catch (error) {
+        console.error("Error counting supplier products:", error);
+      }
+    }
+
+    function updatePieChart(retailers, suppliers) {
+      const ctx = document.getElementById("pieChart").getContext('2d');
+      
+      if (pieChartInstance) pieChartInstance.destroy();
+      
+      const gradientRetailers = ctx.createLinearGradient(0, 0, 400, 400);
+      gradientRetailers.addColorStop(0, '#2f8d46');
+      gradientRetailers.addColorStop(0.7, '#3498db');
+      gradientRetailers.addColorStop(1, '#2980b9');
+      
+      const gradientSuppliers = ctx.createLinearGradient(0, 0, 400, 400);
+      gradientSuppliers.addColorStop(0, '#27ae60');
+      gradientSuppliers.addColorStop(0.7, '#f1c40f');
+      gradientSuppliers.addColorStop(1, '#e67e22');
+
+      pieChartInstance = new Chart(ctx, {
+        type: "pie",
+        data: {
+          labels: ["Retailers", "Suppliers"],
+          datasets: [{
+            data: [retailers, suppliers],
+            backgroundColor: [gradientRetailers, gradientSuppliers],
+            borderColor: ['rgba(255, 255, 255, 0.8)', 'rgba(255, 255, 255, 0.8)'],
+            borderWidth: 3,
+            hoverBackgroundColor: ['#2f8d46', '#f39c12'],
+            hoverOffset: 15,
+            hoverBorderColor: '#ffffff',
+            hoverBorderWidth: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { 
+              position: "bottom",
+              labels: {
+                padding: 25,
+                usePointStyle: true,
+                pointStyle: 'circle',
+                font: {
+                  size: 13,
+                  weight: '600'
+                },
+                color: '#2f8d46'
+              }
+            },
+            tooltip: {
+              backgroundColor: 'rgba(255, 255, 255, 0.95)',
+              titleColor: '#2f8d46',
+              bodyColor: '#333',
+              borderColor: '#2f8d46',
+              borderWidth: 2,
+              cornerRadius: 12,
+              displayColors: true,
+              usePointStyle: true,
+              padding: 15,
+              bodyFont: {
+                size: 13,
+                weight: '600'
+              },
+              titleFont: {
+                size: 14,
+                weight: '700'
+              },
+              callbacks: {
+                label: function(context) {
+                  const label = context.label || '';
+                  const value = context.raw || 0;
+                  const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                  const percentage = Math.round((value / total) * 100);
+                  return `${label}: ${value} users (${percentage}%)`;
+                }
+              }
+            }
+          },
+          animation: {
+            animateScale: true,
+            animateRotate: true,
+            duration: 1500,
+            easing: 'easeOutQuart'
+          },
+          elements: {
+            arc: {
+              borderWidth: 3,
+              borderColor: '#ffffff'
+            }
+          }
+        }
+      });
+    }
+
+    function updateAreaChart(products) {
+      const now = new Date();
+      const months = [];
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        months.push(d.toLocaleString("default", { month: "short" }));
+      }
+
+      const counts = new Array(months.length).fill(0);
+      products.forEach((p) => {
+        let createdAt = null;
+        if (p.createdAt?.toDate) createdAt = p.createdAt.toDate();
+        else if (typeof p.createdAt === "string") {
+          const cleaned = p.createdAt.replace(" at ", " ").replace(" UTC+8", "").replace(" UTC", "");
+          createdAt = new Date(cleaned);
+        }
+
+        if (createdAt instanceof Date && !isNaN(createdAt)) {
+          const month = createdAt.toLocaleString("default", { month: "short" });
+          const idx = months.indexOf(month);
+          if (idx !== -1) counts[idx]++;
+        }
+      });
+
+      const ctx = document.getElementById("areaChart").getContext('2d');
+      
+      if (areaChartInstance) areaChartInstance.destroy();
+      
+      const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+      gradient.addColorStop(0, 'rgba(47, 141, 70, 0.6)');
+      gradient.addColorStop(0.5, 'rgba(52, 152, 219, 0.4)');
+      gradient.addColorStop(1, 'rgba(52, 152, 219, 0.1)');
+
+      areaChartInstance = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: months,
+          datasets: [{
+            label: "Products Uploaded",
+            data: counts,
+            backgroundColor: gradient,
+            borderColor: '#2f8d46',
+            borderWidth: 3,
+            pointBackgroundColor: '#ffffff',
+            pointBorderColor: '#2f8d46',
+            pointBorderWidth: 3,
+            pointRadius: 6,
+            pointHoverRadius: 8,
+            pointHoverBackgroundColor: '#2f8d46',
+            pointHoverBorderColor: '#ffffff',
+            pointHoverBorderWidth: 3,
+            fill: true,
+            tension: 0.4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { 
+              beginAtZero: true, 
+              ticks: { 
+                stepSize: 1,
+                font: { size: 12 },
+                color: '#666'
+              },
+              grid: {
+                color: 'rgba(0, 0, 0, 0.05)',
+                drawBorder: false
+              }
+            },
+            x: { 
+              grid: { 
+                display: false 
+              },
+              ticks: {
+                font: { size: 12, weight: '600' },
+                color: '#666'
+              }
+            }
+          },
+          plugins: {
+            legend: { 
+              display: false 
+            },
+            tooltip: {
+              backgroundColor: 'rgba(255, 255, 255, 0.95)',
+              titleColor: '#2f8d46',
+              bodyColor: '#333',
+              borderColor: '#2f8d46',
+              borderWidth: 2,
+              cornerRadius: 12,
+              displayColors: false,
+              padding: 15,
+              bodyFont: {
+                size: 13,
+                weight: '600'
+              },
+              titleFont: {
+                size: 14,
+                weight: '700'
+              },
+              callbacks: {
+                title: function(tooltipItems) {
+                  return `${tooltipItems[0].label} Products`;
+                },
+                label: function(context) {
+                  return `Uploaded: ${context.parsed.y} products`;
+                }
+              }
+            }
+          },
+          animation: {
+            duration: 1500,
+            easing: 'easeOutQuart'
+          },
+          interaction: {
+            intersect: false,
+            mode: 'index'
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>

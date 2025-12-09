@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindIt | Supplier Profile</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script type="module" src="logout.js"></script>
+
+  <style>
+    :root {
+      --primary: #1ea33f;
+      --primary-dark: #168f34;
+      --primary-light: rgba(47, 141, 70, 0.1);
+      --secondary: #f8f9fa;
+      --accent: #ff6b35;
+      --text-dark: #2d3748;
+      --text-light: #718096;
+      --border-light: #e2e8f0;
+      --shadow: 0 4px 12px rgba(0,0,0,0.08);
+      --shadow-hover: 0 8px 20px rgba(0,0,0,0.12);
+      --radius: 12px;
+      --transition: all 0.3s ease;
+      --mobile-nav-green: #d4edda;
+      --light-green: #eaf7ee;
+    }
+
+    body { 
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+      margin: 0; 
+      background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%); 
+      color: var(--text-dark); 
+      min-height: 100vh;
+    }
+
+    .main-content {
+      margin-left: 240px;
+      padding: 30px;
+      width: calc(100% - 240px);
+      min-height: 100vh;
+      transition: margin-left 0.4s ease;
+      background: transparent;
+    }
+
+    .search-section {
+      margin-bottom: 25px;
+    }
+    
+    .search-container {
+      position: relative;
+      max-width: 500px;
+      margin: 0 auto 20px;
+    }
+    
+    .search-input {
+      width: 100%;
+      padding: 12px 45px 12px 15px;
+      border: none;
+      border-radius: var(--radius);
+      background: white;
+      box-shadow: var(--shadow);
+      font-size: 14px;
+      transition: var(--transition);
+      border: 1px solid var(--border-light);
+    }
+    
+    .search-input:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--primary-light);
+      border-color: var(--primary);
+    }
+    
+    .search-icon {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-light);
+      font-size: 16px;
+    }
+
+    .supplier-info {
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+      padding: 25px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 25px;
+      border: 1px solid rgba(255,255,255,0.8);
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .supplier-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid white;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+      flex-shrink: 0;
+    }
+
+    .supplier-details {
+      flex: 1;
+    }
+
+    .supplier-details h3 { 
+      color: var(--primary); 
+      margin: 0 0 8px; 
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .supplier-details p { 
+      margin: 6px 0; 
+      color: var(--text-light);
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .supplier-details strong {
+      color: var(--text-dark);
+      min-width: 70px;
+      display: inline-block;
+      font-size: 14px;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .product-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 320px;
+      transition: var(--transition);
+      border: 1px solid rgba(255,255,255,0.8);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .product-card:hover { 
+      transform: translateY(-5px); 
+      box-shadow: var(--shadow-hover);
+    }
+
+    .product-card img {
+      width: 100%; 
+      height: 130px;
+      object-fit: cover; 
+      border-radius: 8px; 
+      margin-bottom: 12px;
+      border: 1px solid var(--border-light);
+    }
+
+    .product-card h4 { 
+      color: var(--primary); 
+      font-size: 16px; 
+      margin: 0 0 8px; 
+      font-weight: 600;
+      line-height: 1.3;
+      min-height: 40px;
+      overflow: hidden;
+    }
+
+    .product-card p { 
+      margin: 5px 0; 
+      font-size: 13px; 
+      color: var(--text-light);
+      line-height: 1.3;
+    }
+
+    .product-card strong {
+      color: var(--text-dark);
+      font-size: 13px;
+    }
+    
+    .expiry-date {
+      color: var(--text-light);
+      font-size: 12px;
+      font-style: italic;
+    }
+    
+    .expired {
+      color: #dc3545;
+      font-weight: bold;
+      font-size: 12px;
+      background: rgba(220, 53, 69, 0.1);
+      padding: 3px 6px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .add-btn {
+      background: var(--primary); 
+      color: white; 
+      border: none; 
+      padding: 10px 15px;
+      border-radius: 8px; 
+      cursor: pointer; 
+      font-weight: 600; 
+      margin-top: 10px;
+      transition: var(--transition);
+      width: 100%;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .add-btn:hover { 
+      background: var(--primary-dark); 
+      transform: translateY(-2px);
+    }
+
+    .add-btn.added {
+      background: #1e6b30;
+    }
+
+    .add-btn.out-of-stock {
+      background: #6c757d !important;
+      cursor: not-allowed !important;
+      opacity: 0.6;
+    }
+    
+    .add-btn.out-of-stock:hover {
+      transform: none !important;
+      background: #6c757d !important;
+    }
+
+    .cart-panel {
+      display: none; 
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); 
+      border-top: 3px solid var(--primary);
+      padding: 20px; 
+      position: fixed; 
+      bottom: 60px; 
+      left: 240px; 
+      right: 0;
+      max-height: 45vh; 
+      overflow-y: auto; 
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+      z-index: 1000;
+      border-radius: var(--radius) var(--radius) 0 0;
+      transition: left 0.4s ease;
+    }
+
+    .cart-item { 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center;
+      border-bottom: 1px solid var(--border-light); 
+      padding: 12px 0; 
+    }
+
+    .cart-controls { 
+      display: flex; 
+      align-items: center; 
+      gap: 8px; 
+    }
+
+    .cart-controls button { 
+      background: var(--primary); 
+      color: white; 
+      border: none;
+      width: 28px; 
+      height: 28px; 
+      border-radius: 6px; 
+      cursor: pointer; 
+      font-weight: bold; 
+      transition: var(--transition);
+      font-size: 12px;
+    }
+
+    .cart-controls button:hover {
+      background: var(--primary-dark);
+      transform: scale(1.05);
+    }
+
+    .cart-controls input { 
+      width: 45px; 
+      text-align: center; 
+      border: 1px solid var(--border-light); 
+      border-radius: 6px; 
+      padding: 4px; 
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .cart-footer { 
+      margin-top: 15px; 
+      display: flex; 
+      flex-direction: column; 
+      align-items: flex-end; 
+      gap: 10px; 
+    }
+
+    .clear-btn, .receipt-btn { 
+      border: none; 
+      padding: 10px 20px; 
+      border-radius: 8px; 
+      cursor: pointer; 
+      font-weight: 600; 
+      transition: var(--transition);
+      font-size: 14px;
+    }
+
+    .clear-btn { 
+      background: #edf2f7; 
+      color: var(--text-dark); 
+    }
+
+    .clear-btn:hover {
+      background: #e2e8f0;
+      transform: translateY(-2px);
+    }
+
+    .receipt-btn { 
+      background: var(--primary); 
+      color: white; 
+    }
+
+    .receipt-btn:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+
+    .cart-bar {
+      position: fixed; 
+      bottom: 0; 
+      left: 240px; 
+      right: 0;
+      background: var(--primary); 
+      color: white; 
+      display: flex;
+      justify-content: space-between; 
+      align-items: center;
+      padding: 15px 25px; 
+      font-size: 15px; 
+      font-weight: 600; 
+      cursor: pointer;
+      box-shadow: 0 -2px 15px rgba(0,0,0,0.2); 
+      z-index: 1000;
+      transition: var(--transition);
+    }
+
+    .cart-bar:hover {
+      background: var(--primary-dark);
+    }
+
+    .modal { 
+      display: none; 
+      position: fixed; 
+      top: 0; 
+      left: 0; 
+      width: 100%; 
+      height: 100%; 
+      background: rgba(0,0,0,0.5); 
+      justify-content: center; 
+      align-items: center; 
+      z-index: 2000; 
+      backdrop-filter: blur(5px);
+    }
+
+    .modal-content {
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); 
+      border-radius: var(--radius); 
+      padding: 25px; 
+      width: 550px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.2); 
+      max-height: 90vh; 
+      overflow-y: auto;
+      border: 1px solid rgba(255,255,255,0.8);
+    }
+
+    table { 
+      width: 100%; 
+      border-collapse: collapse; 
+      margin-top: 15px; 
+    }
+
+    table th, table td { 
+      border: 1px solid var(--border-light); 
+      padding: 10px; 
+      text-align: center; 
+      font-size: 13px;
+    }
+
+    table th { 
+      background: var(--primary); 
+      color: white; 
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .modal-footer { 
+      margin-top: 15px; 
+      display: flex; 
+      justify-content: center; 
+      gap: 12px; 
+    }
+
+    .close-btn, .proceed-btn { 
+      border: none; 
+      border-radius: 8px; 
+      padding: 10px 20px; 
+      cursor: pointer; 
+      font-weight: 600; 
+      transition: var(--transition);
+      font-size: 14px;
+    }
+
+    .close-btn { 
+      background: #dc3545; 
+      color: white; 
+    }
+
+    .close-btn:hover {
+      background: #c82333;
+      transform: translateY(-2px);
+    }
+
+    .proceed-btn { 
+      background: var(--primary); 
+      color: white; 
+    }
+
+    .proceed-btn:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+
+    #loadingOverlay {
+      display: none;
+      position: fixed;
+      top: 0; 
+      left: 0;
+      width: 100%; 
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 3000;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      font-size: 18px;
+      font-weight: bold;
+      backdrop-filter: blur(5px);
+    }
+
+    .section-header {
+      color: var(--primary);
+      margin-bottom: 18px;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    @media (max-width: 768px) {
+      .mobile-navbar {
+        display: block;
+      }
+
+      .main-content {
+        margin-top: 50px;
+        margin-left: 0;
+        padding: 20px 15px;
+        width: 100%;
+      }
+      
+      .sidebar {
+        left: -240px;
+      }
+      
+      .sidebar.active {
+        left: 0;
+      }
+      
+      .cart-panel, .cart-bar {
+        left: 0;
+      }
+
+      .cart-panel {
+        left: 0;
+        right: 0;
+        bottom: 60px;
+        max-height: 50vh;
+        border-radius: var(--radius) var(--radius) 0 0;
+        padding: 15px;
+      }
+
+      .cart-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+
+      .cart-controls {
+        width: 100%;
+        justify-content: flex-start;
+        gap: 6px;
+      }
+
+      .cart-controls input {
+        width: 40px;
+      }
+
+      .cart-bar {
+        left: 0;
+        right: 0;
+        padding: 14px 18px;
+        font-size: 14px;
+      }
+
+      .modal-content {
+        width: 95%;
+        max-width: 500px;
+        margin: 15px;
+        padding: 20px;
+      }
+      
+      table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+        font-size: 12px;
+      }
+
+      table th, table td {
+        padding: 8px;
+        font-size: 12px;
+      }
+
+      .supplier-info {
+        flex-direction: column;
+        text-align: center;
+        padding: 20px 15px;
+        gap: 15px;
+      }
+
+      .supplier-avatar {
+        width: 70px;
+        height: 70px;
+      }
+
+      .supplier-details p {
+        justify-content: center;
+        font-size: 13px;
+      }
+
+      .supplier-details strong {
+        min-width: 60px;
+        font-size: 13px;
+      }
+
+      .product-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+      }
+
+      .product-card {
+        min-height: 280px;
+        padding: 15px;
+      }
+
+      .product-card img {
+        height: 100px;
+      }
+
+      .product-card h4 {
+        font-size: 14px;
+        min-height: 35px;
+      }
+
+      .product-card p {
+        font-size: 12px;
+      }
+
+      .add-btn {
+        padding: 8px 12px;
+        font-size: 13px;
+      }
+
+      .search-container {
+        max-width: 100%;
+        margin-bottom: 15px;
+      }
+
+      .search-input {
+        padding: 10px 40px 10px 12px;
+        font-size: 13px;
+      }
+
+      .search-icon {
+        font-size: 14px;
+        right: 12px;
+      }
+
+      .mobile-profile-dropdown {
+        width: 180px;
+        right: -10px;
+      }
+    }
+
+    @media (min-width: 1200px) {
+      .product-grid {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 18px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .product-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .product-card {
+        min-height: 260px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+     <nav class="mobile-navbar">
+    <div class="nav-content">
+      <button class="sidebar-toggle" id="mobileSidebarToggle">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <div class="mobile-profile-section">
+        <button class="mobile-profile-btn" id="mobileProfileBtn">
+          <i class="fas fa-user-circle" id="mobileProfileIcon"></i>
+        </button>
+        <div class="mobile-profile-dropdown" id="mobileProfileDropdown">
+          <div class="user-info">
+            <div class="greeting" id="mobileUserGreeting">Hi, User</div>
+            <div class="role" id="mobileUserRole">User</div>
+          </div>
+          <button class="dropdown-item" id="mobileMyProfileBtn">
+            <i class="fas fa-user"></i> My Profile
+          </button>
+          <button class="dropdown-item" id="mobileLogoutBtn">
+            <i class="fas fa-sign-out-alt"></i> Log Out
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="sidebar" id="sidebar">
+    <div class="logo">
+      <img src="assets/images/Minimalist_color_Canva-removebg-preview.png" alt="FindIt Logo" />
+    </div>
+    <div class="menu">
+      <a href="home.html"><i class="fas fa-home"></i> Home</a>
+      <a href="price-list.html"><i class="fas fa-download"></i> Download</a>
+      <a href="messages.html"><i class="fas fa-envelope"></i> Messages</a>
+      <a href="transaction-history.html"><i class="fas fa-receipt"></i> Transactions</a>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="search-section">
+      <div class="search-container">
+        <input type="text" class="search-input" id="searchInput" placeholder="Search products by name...">
+        <div class="search-icon">
+          <i class="fas fa-search"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="supplier-info" id="supplierInfo">
+      <img id="supplierAvatar" src="https://via.placeholder.com/100/2f8d46/FFFFFF?text=S" alt="Supplier" class="supplier-avatar">
+      <div class="supplier-details">
+        <h3 id="supplierName">Loading supplier...</h3>
+        <p><strong>Address:</strong> <span id="supplierAddress">Loading...</span></p>
+        <p><strong>Email:</strong> <span id="supplierEmail">Loading...</span></p>
+        <p><strong>Contact:</strong> <span id="supplierContact">Loading...</span></p>
+      </div>
+    </div>
+
+    <h3 class="section-header">Available Products</h3>
+    <div class="product-grid" id="productGrid">
+      <p>Loading products...</p>
+    </div>
+  </div>
+
+  <div class="cart-panel" id="cartPanel">
+    <div id="cartItems">Your cart is empty</div>
+    <div class="cart-footer">
+      <button class="clear-btn" id="clearCart">Clear Cart</button>
+      <button class="receipt-btn" id="receiptBtn">Generate Receipt</button>
+    </div>
+  </div>
+
+  <div class="cart-bar" id="cartBar">
+    <span><i class="fas fa-shopping-cart"></i> View Cart</span>
+    <span id="cartTotal">₱0</span>
+  </div>
+
+  <div class="modal" id="receiptModal">
+    <div class="modal-content">
+      <h3 style="color: var(--primary); text-align: center; margin-bottom: 20px;">Order Receipt</h3>
+      <div id="receiptDetails"></div>
+      <div class="modal-footer">
+        <button class="proceed-btn" id="modalProceed">Proceed to Contact Supplier</button>
+        <button class="close-btn" id="closeModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="loadingOverlay">Generating receipt...</div>
+
+  <script>
+    const mobileSidebarToggle = document.getElementById("mobileSidebarToggle");
+    const sidebar = document.getElementById("sidebar");
+    const sidebarOverlay = document.getElementById("sidebarOverlay");
+    
+    const mobileProfileBtn = document.getElementById("mobileProfileBtn");
+    const mobileProfileDropdown = document.getElementById("mobileProfileDropdown");
+    const mobileMyProfileBtn = document.getElementById("mobileMyProfileBtn");
+
+    mobileSidebarToggle.addEventListener("click", () => {
+      sidebar.classList.add("active");
+      document.body.classList.add("sidebar-active");
+    });
+
+    sidebarOverlay.addEventListener("click", () => {
+      sidebar.classList.remove("active");
+      document.body.classList.remove("sidebar-active");
+    });
+
+    document.querySelectorAll('.sidebar .menu a').forEach(link => {
+      link.addEventListener('click', () => {
+        sidebar.classList.remove("active");
+        document.body.classList.remove("sidebar-active");
+      });
+    });
+
+    mobileProfileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      mobileProfileDropdown.classList.toggle('show');
+    });
+
+    document.addEventListener('click', () => {
+      mobileProfileDropdown.classList.remove('show');
+    });
+
+    mobileProfileDropdown.addEventListener('click', (e) => e.stopPropagation());
+
+    mobileMyProfileBtn.addEventListener('click', () => {
+      window.location.href = 'profile.html';
+    });
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getFirestore, doc, getDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDzCYriiINDxB0lTzkOR3_1po8QE3VgBi0",
+      authDomain: "findit-auth-cc584.firebaseapp.com",
+      projectId: "findit-auth-cc584",
+      storageBucket: "findit-auth-cc584.appspot.com",
+      messagingSenderId: "840740649159",
+      appId: "1:840740649159:web:7860da2f934b76587b26e2"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    let currentUser = null;
+
+    async function loadCompleteUserProfile(user) {
+      try {
+        const userRef = doc(db, "users", user.uid);
+        const userSnap = await getDoc(userRef);
+        
+        if (userSnap.exists()) {
+          const userData = userSnap.data();
+          
+          const firstName = userData.fullname ? userData.fullname.split(' ')[0] : 'User';
+          document.getElementById("mobileUserGreeting").textContent = `Hi, ${firstName}`;
+          
+          const role = userData.role || userData.type || 'user';
+          const roleDisplay = role === 'supplier' ? 'Supplier' : 
+                            role === 'retailer' ? 'Retailer' : 
+                            role === 'admin' ? 'Admin' : 'User';
+          document.getElementById("mobileUserRole").textContent = roleDisplay;
+          
+          const profileIcon = document.getElementById("mobileProfileIcon");
+          
+          if (userData.profilePhoto && !userData.profilePhoto.includes('via.placeholder.com')) {
+            profileIcon.style.backgroundImage = `url(${userData.profilePhoto})`;
+            profileIcon.style.backgroundSize = 'cover';
+            profileIcon.style.backgroundPosition = 'center';
+            profileIcon.style.width = '32px';
+            profileIcon.style.height = '32px';
+            profileIcon.style.borderRadius = '50%';
+            profileIcon.style.display = 'inline-block';
+            profileIcon.className = '';
+          } else {
+            profileIcon.className = 'fas fa-user-circle';
+            profileIcon.style.backgroundImage = '';
+            profileIcon.style.backgroundSize = '';
+            profileIcon.style.backgroundPosition = '';
+            profileIcon.style.width = '';
+            profileIcon.style.height = '';
+            profileIcon.style.borderRadius = '';
+            profileIcon.style.display = '';
+          }
+        }
+      } catch (error) {
+        console.error("Error loading user profile:", error);
+      }
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        currentUser = user;
+        await loadCompleteUserProfile(user);
+      }
+    });
+
+    let supplierId = localStorage.getItem("selectedSupplierId");
+    
+    if (!supplierId) {
+      const receiptData = JSON.parse(localStorage.getItem("receiptData") || "{}");
+      if (receiptData.supplierId) {
+        supplierId = receiptData.supplierId;
+        localStorage.setItem("selectedSupplierId", supplierId);
+      }
+    }
+
+    if (!supplierId) {
+      console.error("❌ No supplier ID found");
+      alert("No supplier selected. Redirecting to home page.");
+      window.location.href = "home.html";
+      throw new Error("No supplier ID available");
+    }
+
+    console.log("✅ Supplier ID:", supplierId);
+
+    let supplierData = {};
+    let allProducts = [];
+    let cart = [];
+    
+    function loadCartFromProductSelection() {
+      console.log("🛒 Loading cart data...");
+      
+      const receiptData = JSON.parse(localStorage.getItem("receiptData") || "{}");
+      console.log("📦 Receipt data:", receiptData);
+      
+      if (receiptData.products && receiptData.products.length > 0) {
+        cart = receiptData.products.map(item => ({
+          ...item,
+          packaging: item.packaging || 'Per Pack'
+        }));
+        console.log("✅ Loaded cart from product selection:", cart);
+      } else {
+        cart = JSON.parse(localStorage.getItem("tempCart") || "[]");
+        console.log("🔄 Loaded cart from tempCart:", cart);
+      }
+    }
+
+    const grid = document.getElementById("productGrid");
+    const receiptDetails = document.getElementById("receiptDetails");
+    const receiptModal = document.getElementById("receiptModal");
+    const loadingOverlay = document.getElementById("loadingOverlay");
+    const searchInput = document.getElementById("searchInput");
+
+    function formatExpiryDate(expiryDate) {
+      if (!expiryDate) return { text: "Not set", className: "expiry-date" };
+      
+      try {
+        const expiry = new Date(expiryDate);
+        const today = new Date();
+        
+        if (expiry < today) {
+          return { 
+            text: `Expired: ${expiry.toLocaleDateString()}`, 
+            className: "expired" 
+          };
+        } else {
+          return { 
+            text: `Expires: ${expiry.toLocaleDateString()}`, 
+            className: "expiry-date" 
+          };
+        }
+      } catch (error) {
+        return { text: "Invalid date", className: "expiry-date" };
+      }
+    }
+
+    function filterProducts(searchTerm) {
+      const filteredProducts = allProducts.filter(product => 
+        product.name.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+      
+      displayProducts(filteredProducts);
+    }
+
+    searchInput.addEventListener('input', function() {
+      filterProducts(this.value);
+    });
+
+    function displayProducts(products) {
+      grid.innerHTML = "";
+      
+      if (products.length === 0) {
+        grid.innerHTML = "<p style='text-align:center; padding: 20px; color: var(--text-light);'>No products found</p>";
+        return;
+      }
+
+      const sortedProducts = [...products].sort((a, b) => {
+        const aStock = a.stock ?? 0;
+        const bStock = b.stock ?? 0;
+        
+        if (aStock <= 0 && bStock <= 0) return 0;
+        if (aStock <= 0) return 1;
+        if (bStock <= 0) return -1;
+        return 0;
+      });
+
+      sortedProducts.forEach(product => {
+        const imageUrl = product.imageUrl && product.imageUrl.startsWith("http") ? product.imageUrl : "https://via.placeholder.com/280x130/2f8d46/FFFFFF?text=Product";
+        
+        const expiryInfo = formatExpiryDate(product.expiryDate);
+        
+        const stockDisplay = product.stock !== undefined && product.stock !== null ? 
+                             `${product.stock} pcs` : 'Not specified';
+        
+        const isInCart = cart.some(item => item.name === product.name);
+        const isOutOfStock = (product.stock === 0 || product.stock === '0');
+        
+        let buttonText, buttonClass;
+        if (isOutOfStock) {
+          buttonText = "Out of Stock";
+          buttonClass = "add-btn out-of-stock";
+        } else if (isInCart) {
+          buttonText = "Added ✔";
+          buttonClass = "add-btn added";
+        } else {
+          buttonText = "Add Product";
+          buttonClass = "add-btn";
+        }
+        
+        const card = document.createElement("div");
+        card.className = "product-card";
+        card.innerHTML = `
+          <div>
+            <img src="${imageUrl}" alt="${product.name}" onerror="this.src='https://via.placeholder.com/280x130/2f8d46/FFFFFF?text=Product'">
+            <h4>${product.name || 'Unnamed Product'}</h4>
+            <p><strong>Price:</strong> ₱${product.price || '0'}</p>
+            <p><strong>Packaging:</strong> ${product.packaging || 'Per Pack'}</p>
+            <p><strong>Stock:</strong> ${stockDisplay}</p>
+            <p class="${expiryInfo.className}">${expiryInfo.text}</p>
+          </div>
+          <button class="${buttonClass}" data-product='${JSON.stringify(product).replace(/'/g, "&#39;")}'>${buttonText}</button>`;
+        
+        card.querySelector(".add-btn").onclick = (e) => {
+          const productData = JSON.parse(e.target.getAttribute('data-product').replace(/&#39;/g, "'"));
+          addToCart(productData, e.target);
+        };
+        
+        grid.appendChild(card);
+      });
+    }
+
+    function isProductInCart(productName) {
+      return cart.some(item => item.name === productName);
+    }
+
+    async function loadSupplier() {
+      console.log("👤 Loading supplier data...");
+      
+      if (!supplierId) return;
+      
+      try {
+        const ref = doc(db, "users", supplierId);
+        const snap = await getDoc(ref);
+        
+        if (snap.exists()) {
+          supplierData = snap.data();
+          console.log("✅ Supplier data loaded:", supplierData);
+          
+          document.getElementById("supplierName").textContent = supplierData.fullname || "Unknown Supplier";
+          document.getElementById("supplierAddress").textContent = supplierData.address || "No address";
+          document.getElementById("supplierEmail").textContent = supplierData.email || "No email";
+          document.getElementById("supplierContact").textContent =
+            supplierData.phone || supplierData.contact || "Not provided";
+            
+          const supplierAvatar = document.getElementById("supplierAvatar");
+          if (supplierData.profilePhoto && !supplierData.profilePhoto.includes('via.placeholder.com')) {
+            supplierAvatar.src = supplierData.profilePhoto;
+          } else {
+            const supplierName = supplierData.fullname || "Supplier";
+            const initials = supplierName.split(' ').map(n => n[0]).join('').toUpperCase();
+            supplierAvatar.src = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><rect width="80" height="80" fill="%232f8d46" rx="40"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" font-family="Arial, sans-serif" font-size="30" fill="white">${initials}</text></svg>`;
+          }
+        } else {
+          console.error("❌ Supplier not found");
+          document.getElementById("supplierName").textContent = "Supplier not found";
+        }
+      } catch (error) {
+        console.error("❌ Error loading supplier:", error);
+        document.getElementById("supplierName").textContent = "Error loading supplier";
+      }
+    }
+
+    async function loadProducts() {
+      console.log("📦 Loading products...");
+      
+      if (!supplierId) return;
+      
+      try {
+        const q = query(collection(db, "products"), where("supplierId", "==", supplierId));
+        const snap = await getDocs(q);
+        
+        console.log("🔥 Products query result:", snap.size, "products found");
+        
+        allProducts = [];
+        
+        if (snap.empty) {
+          grid.innerHTML = "<p style='text-align:center; padding: 20px; color: var(--text-light);'>No products available from this supplier.</p>";
+          return;
+        }
+
+        snap.forEach(d => {
+          const p = d.data();
+          console.log("📋 Product:", p.name, p.price, p.stock);
+          allProducts.push({ ...p, id: d.id });
+        });
+
+        displayProducts(allProducts);
+        
+        console.log(`✅ ${allProducts.length} products loaded`);
+        
+      } catch (error) {
+        console.error("❌ Error loading products:", error);
+        grid.innerHTML = "<p style='text-align:center; padding: 20px; color: var(--text-light);'>Error loading products. Please check console.</p>";
+      }
+    }
+
+    function addToCart(product, button) {
+      console.log("➕ Adding to cart:", product.name);
+      
+      const availableStock = product.stock ?? 0;
+      
+      if (availableStock === 0 || availableStock === '0') {
+        Swal.fire({
+          text: 'This product is out of stock!',
+          icon: 'warning',
+          timer: 2000,
+          showConfirmButton: false,
+          width: 300
+        });
+        return;
+      }
+      
+      const existing = cart.find(i => i.name === product.name);
+      
+      if (existing) {
+        if (existing.qty + 1 > availableStock) {
+          Swal.fire({
+            text: `Not enough stock! Only ${availableStock} available.`,
+            icon: 'warning',
+            timer: 2000,
+            showConfirmButton: false,
+            width: 300
+          });
+          return;
+        }
+        existing.qty += 1;
+        console.log("🔄 Increased quantity for:", product.name, "New qty:", existing.qty);
+      } else {
+        if (availableStock < 1) {
+          Swal.fire({
+            text: 'This product is out of stock!',
+            icon: 'warning',
+            timer: 2000,
+            showConfirmButton: false,
+            width: 300
+          });
+          return;
+        }
+        cart.push({ 
+          ...product, 
+          qty: 1,
+          packaging: product.packaging || 'Per Pack'
+        });
+        console.log("✅ Added new product to cart:", product.name);
+      }
+      
+      button.textContent = "Added ✔";
+      button.classList.add("added");
+      
+      localStorage.setItem("tempCart", JSON.stringify(cart));
+      updateCart();
+    }
+
+    function updateCart() {
+      const cartItems = document.getElementById("cartItems");
+      const cartTotal = document.getElementById("cartTotal");
+      let total = 0;
+      cartItems.innerHTML = "";
+      
+      if (cart.length === 0) {
+        cartItems.innerHTML = "<p style='text-align:center; color: var(--text-light); padding: 10px;'>Your cart is empty</p>";
+        cartTotal.textContent = "₱0";
+        return;
+      }
+
+      cart.forEach((i, idx) => {
+        const sub = i.qty * (i.price || 0);
+        total += sub;
+        
+        const expiryInfo = formatExpiryDate(i.expiryDate);
+        
+        cartItems.innerHTML += `
+          <div class="cart-item">
+            <div>
+              <p><strong>${i.name}</strong> - ₱${i.price || '0'}</p>
+              <p style="font-size: 12px; color: var(--text-light); margin: 2px 0;">Packaging: ${i.packaging || 'Per Pack'}</p>
+              <p class="${expiryInfo.className}" style="font-size: 12px; margin: 2px 0;">${expiryInfo.text}</p>
+            </div>
+            <div class="cart-controls">
+              <button onclick="changeQty(${idx}, -1)">-</button>
+              <input type="text" value="${i.qty}" readonly>
+              <button onclick="changeQty(${idx}, 1)">+</button>
+              <button onclick="removeItem(${idx})" style="background:#dc3545;">×</button>
+            </div>
+          </div>`;
+      });
+      
+      const itemCount = cart.reduce((sum, i) => sum + i.qty, 0);
+      cartTotal.textContent = `₱${total.toLocaleString()} (${itemCount} item${itemCount > 1 ? "s" : ""})`;
+      
+      console.log("🛒 Cart updated. Total:", total, "Items:", itemCount);
+    }
+
+    window.changeQty = (index, change) => {
+      const item = cart[index];
+      const newQty = item.qty + change;
+      const availableStock = item.stock ?? Infinity;
+      
+      if (newQty > availableStock) {
+        alert(`⚠️ Not enough stock! Only ${availableStock} available.`);
+        return;
+      }
+      
+      if (newQty < 1) {
+        removeItem(index);
+        return;
+      }
+      
+      item.qty = newQty;
+      localStorage.setItem("tempCart", JSON.stringify(cart));
+      updateCart();
+    };
+
+    window.removeItem = (index) => { 
+      const removedProduct = cart[index].name;
+      cart.splice(index, 1); 
+      localStorage.setItem("tempCart", JSON.stringify(cart)); 
+      updateCart();
+      
+      const buttons = document.querySelectorAll('.add-btn');
+      buttons.forEach(button => {
+        const productData = JSON.parse(button.getAttribute('data-product').replace(/&#39;/g, "'"));
+        if (productData.name === removedProduct) {
+          button.textContent = "Add Product";
+          button.classList.remove("added");
+        }
+      });
+    };
+
+    document.getElementById("clearCart").onclick = () => { 
+      console.log("🗑️ Clearing cart...");
+      
+      const buttons = document.querySelectorAll('.add-btn');
+      buttons.forEach(button => {
+        button.textContent = "Add Product";
+        button.classList.remove("added");
+      });
+      
+      cart = []; 
+      localStorage.removeItem("tempCart");
+      localStorage.removeItem("receiptData");
+      updateCart(); 
+      
+      console.log("✅ Cart cleared");
+    };
+
+    document.getElementById("cartBar").onclick = () => {
+      const panel = document.getElementById("cartPanel");
+      panel.style.display = panel.style.display === "block" ? "none" : "block";
+    };
+
+    document.getElementById("receiptBtn").onclick = async () => {
+      if (!cart.length) {
+        alert("Your cart is empty!");
+        return;
+      }
+      
+      loadingOverlay.style.display = "flex";
+
+      try {
+        const retailer = currentUser ? (currentUser.fullname || "Retailer") : "Retailer";
+        const supplierName = supplierData.fullname || "Unknown Supplier";
+        const date = new Date().toLocaleDateString("en-PH", { year: "numeric", month: "short", day: "numeric" });
+        let total = 0;
+
+        let html = `
+          <p><strong>Retailer:</strong> ${retailer}</p>
+          <p><strong>Supplier:</strong> ${supplierName}</p>
+          <p><strong>Date:</strong> ${date}</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Packaging</th>
+                <th>Qty</th>
+                <th>Price</th>
+                <th>Subtotal</th>
+                <th>Expiry Date</th>
+              </tr>
+            </thead>
+            <tbody>`;
+
+        for (const item of cart) {
+          const subtotal = (item.price || 0) * item.qty;
+          total += subtotal;
+          const expiryInfo = formatExpiryDate(item.expiryDate);
+          
+          html += `
+            <tr>
+              <td>${item.name}</td>
+              <td>${item.packaging || 'Per Pack'}</td>
+              <td>${item.qty}</td>
+              <td>₱${item.price || '0'}</td>
+              <td>₱${subtotal}</td>
+              <td class="${expiryInfo.className}">${expiryInfo.text}</td>
+            </tr>`;
+        }
+
+        html += `
+            </tbody>
+          </table>
+          <h3 style="text-align:right;color:var(--primary);margin-top:15px;">Total: ₱${total.toFixed(2)}</h3>`;
+        
+        receiptDetails.innerHTML = html;
+        receiptModal.style.display = "flex";
+
+        const receiptData = {
+          retailer,
+          retailerId: currentUser ? (currentUser.uid || currentUser.id || null) : null,
+          supplier: supplierName,
+          supplierId: supplierId,
+          supplierInfo: supplierData,
+          date,
+          products: cart.map(item => ({ 
+            id: item.id, 
+            name: item.name, 
+            qty: item.qty, 
+            price: item.price || 0,
+            packaging: item.packaging || 'Per Pack',
+            expiryDate: item.expiryDate || null 
+          })),
+          total
+        };
+
+        localStorage.setItem("receiptData", JSON.stringify(receiptData));
+
+        cart = [];
+        localStorage.removeItem("tempCart");
+        updateCart();
+        
+        const buttons = document.querySelectorAll('.add-btn');
+        buttons.forEach(button => {
+          button.textContent = "Add Product";
+          button.classList.remove("added");
+        });
+        
+        console.log("✅ Receipt generated and cart cleared");
+        
+      } catch (error) {
+        console.error("❌ Error generating receipt:", error);
+        alert("Something went wrong while generating the receipt.");
+      } finally {
+        loadingOverlay.style.display = "none";
+      }
+    };
+
+    document.getElementById("closeModal").onclick = () => receiptModal.style.display = "none";
+    document.getElementById("modalProceed").onclick = () => window.location.href = "contact-supplier.html";
+
+    console.log("🚀 Initializing supplier profile page...");
+    loadCartFromProductSelection();
+    loadSupplier();
+    loadProducts();
+    updateCart();
+
+    console.log(" Page initialization complete");
+    console.log(" Final cart:", cart);
+    console.log(" Final supplier ID:", supplierId);
+  </script>
+</body>
+</html>

@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindIt | Chat</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script type="module" src="logout.js"></script>
+
+  <style>
+    :root {
+      --green: #2f8d46;
+      --light: #f8f9fa;
+      --shadow: 0 4px 10px rgba(0,0,0,0.08);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      margin: 0;
+      background: var(--light);
+      color: #333;
+      min-height: 100vh;
+    }
+
+    .main-content {
+      margin-left: 240px;
+      padding: 0;
+      width: calc(100% - 240px);
+      min-height: 100vh;
+      transition: margin-left 0.4s ease;
+    }
+
+    .chat-header {
+      background: white;
+      padding: 14px 20px;
+      border-bottom: 1px solid #ddd;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .chat-header h3 {
+      margin: 0;
+      color: var(--green);
+      font-weight: 600;
+      font-size: 17px;
+      text-transform: capitalize;
+    }
+
+    .menu-btn {
+      background: none;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      color: var(--green);
+      padding: 8px 12px;
+      border-radius: 50%;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .menu-btn:hover {
+      background: rgba(47, 141, 70, 0.1);
+      transform: scale(1.1);
+    }
+
+    .menu-btn:active {
+      transform: scale(0.95);
+    }
+
+    .dropdown {
+      display: none;
+      position: absolute;
+      right: 20px;
+      top: 50px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      overflow: hidden;
+      z-index: 2000;
+      min-width: 180px;
+      border: 1px solid #eaeaea;
+    }
+
+    .dropdown a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      color: #333;
+      text-decoration: none;
+      font-size: 14px;
+      transition: all 0.2s ease;
+      border-bottom: 1px solid #f5f5f5;
+    }
+
+    .dropdown a:last-child {
+      border-bottom: none;
+    }
+
+    .dropdown a:hover {
+      background: linear-gradient(135deg, #2f8d46, #3fa75c);
+      color: white;
+      transform: translateX(4px);
+    }
+
+    .chat-box {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--light);
+      height: calc(100vh - 140px);
+    }
+
+    .chat-input {
+      display: flex;
+      align-items: center;
+      background: #fff;
+      border-top: 1px solid #ddd;
+      padding: 10px 15px;
+      gap: 10px;
+      position: sticky;
+      bottom: 0;
+    }
+
+    .chat-input input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .chat-input input:focus {
+      border-color: var(--green);
+    }
+
+    .chat-input button {
+      background: var(--green);
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+
+    .chat-input button:hover {
+      background: #256f38;
+    }
+
+    .message {
+      max-width: 70%;
+      width: fit-content;
+      padding: 12px 16px;
+      border-radius: 18px;
+      font-size: 14px;
+      line-height: 1.4;
+      word-wrap: break-word;
+      word-break: break-word;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      position: relative;
+      margin-bottom: 10px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .you {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #2f8d46, #3fa75c);
+      color: white;
+      border-bottom-right-radius: 6px;
+      margin-left: auto;
+      text-align: left;
+    }
+
+    .supplier {
+      align-self: flex-start;
+      background: #fff;
+      border: 1px solid #e2e2e2;
+      color: #333;
+      border-bottom-left-radius: 6px;
+      text-align: left;
+    }
+
+    .message-content {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .message-text {
+      margin-bottom: 6px;
+    }
+
+    .message-time {
+      font-size: 11px;
+      opacity: 0.8;
+      text-align: right;
+      margin-top: 4px;
+    }
+
+    .date-divider {
+      text-align: center;
+      margin: 20px 0;
+      color: #666;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .order-info {
+      margin-top: 8px;
+      padding: 8px 0;
+      width: 100%;
+      text-align: right;
+    }
+
+    .toggle-btn {
+      display: inline-block;
+      background: white;
+      color: var(--green);
+      border: 1px solid var(--green);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: 0.25s;
+      margin-right: 10px;
+    }
+    
+    .toggle-btn:hover { 
+      background: var(--green); 
+      color: white; 
+    }
+
+    .delivery-info {
+      font-size: 12px;
+      color: #666;
+      display: inline-block;
+    }
+
+    .you::after, .supplier::after {
+      content: "";
+      position: absolute;
+      width: 0;
+      height: 0;
+      border-style: solid;
+    }
+    .you::after {
+      right: -6px;
+      bottom: 0;
+      border-width: 6px 0 0 6px;
+      border-color: transparent transparent transparent #3fa75c;
+    }
+    .supplier::after {
+      left: -6px;
+      bottom: 0;
+      border-width: 6px 6px 0 0;
+      border-color: transparent #e5e5e5 transparent transparent;
+    }
+
+    .receipt-modal,
+    .report-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.45);
+      justify-content: center;
+      align-items: center;
+      z-index: 3000;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .receipt-modal-content,
+    .report-modal-content {
+      width: 90%;
+      max-width: 500px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+      transform: scale(0.95);
+      animation: modalPop 0.25s ease forwards;
+      position: relative;
+      max-height: 80vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .receipt-header,
+    .report-header {
+      background: var(--green);
+      color: rgb(255, 255, 255);
+      padding: 14px 20px;
+      font-weight: 600;
+      text-align: center;
+      font-size: 16px;
+      letter-spacing: 0.3px;
+      flex-shrink: 0;
+    }
+
+    .receipt-content {
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+      max-height: calc(80vh - 120px);
+    }
+
+    .receipt-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .receipt-table thead {
+      background: #eaf3ec;
+      color: #2f8d46;
+      font-weight: 600;
+    }
+
+    .receipt-table th,
+    .receipt-table td {
+      padding: 8px;
+      border: 1px solid #e0e0e0;
+    }
+
+    .receipt-table tfoot {
+      border-top: 2px solid #2f8d46;
+      font-weight: 600;
+    }
+
+    .receipt-table tfoot th {
+      text-align: right;
+      padding: 8px;
+    }
+
+    .receipt-table tfoot td {
+      color: #2f8d46;
+      padding: 8px;
+    }
+
+    .report-body {
+      padding: 20px 25px;
+      background: #f9fafb;
+    }
+
+    .report-body label {
+      display: block;
+      font-weight: 600;
+      color: #333;
+      margin-top: 10px;
+      margin-bottom: 5px;
+    }
+
+    .report-body select,
+    .report-body textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+      resize: none;
+      transition: border 0.2s;
+    }
+
+    .report-body select:focus,
+    .report-body textarea:focus {
+      border-color: var(--green);
+      outline: none;
+    }
+
+    .report-modal-buttons {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn-cancel, .btn-submit {
+      flex: 1;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.25s;
+      font-size: 14px;
+    }
+
+    .btn-cancel {
+      background: #e9ecef;
+      color: #333;
+    }
+    .btn-cancel:hover { background: #d6d8da; }
+
+    .btn-submit {
+      background: var(--green);
+      color: white;
+    }
+    .btn-submit:hover { background: #256f38; }
+
+    .close-modal {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      font-size: 18px;
+      color: white;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @media (max-width: 768px) {
+      .message {
+        max-width: 85%;
+      }
+      
+      .main-content {
+        margin-top: 50px;
+        margin-left: 0;
+        width: 100%;
+      }
+      
+      .chat-header {
+        padding: 12px 15px;
+      }
+      
+      .chat-box {
+        padding: 15px;
+        height: calc(100vh - 120px);
+      }
+      
+      .chat-input {
+        padding: 8px 12px;
+      }
+
+      .receipt-modal-content {
+        width: 95%;
+        max-height: 85vh;
+      }
+
+      .receipt-content {
+        max-height: calc(85vh - 120px);
+      }
+
+      .receipt-table {
+        font-size: 13px;
+      }
+
+      .receipt-table th,
+      .receipt-table td {
+        padding: 6px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .message {
+        max-width: 90%;
+        padding: 10px 14px;
+        font-size: 13px;
+      }
+      
+      .chat-header h3 {
+        font-size: 16px;
+      }
+      
+      .dropdown {
+        right: 10px;
+        min-width: 160px;
+      }
+      
+      .date-divider {
+        font-size: 11px;
+        margin: 15px 0;
+      }
+
+      .receipt-table {
+        font-size: 12px;
+      }
+
+      .receipt-table th,
+      .receipt-table td {
+        padding: 4px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="mobile-navbar">
+    <div class="nav-content">
+      <button class="sidebar-toggle" id="mobileSidebarToggle">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <div class="mobile-profile-section">
+        <button class="mobile-profile-btn" id="mobileProfileBtn">
+          <i class="fas fa-user-circle" id="mobileProfileIcon"></i>
+        </button>
+        <div class="mobile-profile-dropdown" id="mobileProfileDropdown">
+          <div class="user-info">
+            <div class="greeting" id="mobileUserGreeting">Hi, User</div>
+            <div class="role" id="mobileUserRole">User</div>
+          </div>
+          <button class="dropdown-item" id="mobileMyProfileBtn">
+            <i class="fas fa-user"></i> My Profile
+          </button>
+          <button class="dropdown-item" id="mobileLogoutBtn">
+            <i class="fas fa-sign-out-alt"></i> Log Out
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="sidebar" id="sidebar">
+    <div class="logo">
+      <img src="assets/images/Minimalist_color_Canva-removebg-preview.png" alt="FindIt Logo" />
+    </div>
+    <div class="menu">
+      <a href="home.html"><i class="fas fa-home"></i> Home</a>
+      <a href="price-list.html"><i class="fas fa-download"></i> Download</a>
+      <a href="messages.html" class="active"><i class="fas fa-envelope"></i> Messages</a>
+      <a href="transaction-history.html"><i class="fas fa-receipt"></i> Transactions</a>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="chat-header">
+      <div style="display:flex; align-items:center; gap:15px;">
+        <button onclick="window.location.href='messages.html'" style="background:none; border:none; font-size:18px; cursor:pointer;"><i class="fas fa-arrow-left"></i></button>
+        <h3 id="supplierName">Supplier Name</h3>
+      </div>
+      <div style="position:relative;">
+        <button class="menu-btn"><i class="fas fa-ellipsis-v"></i></button>
+        <div class="dropdown" id="dropdownMenu">
+          <a href="#" onclick="viewSupplier()"><i class="fas fa-user"></i>View Supplier Profile</a>
+          <a href="home.html"><i class="fas fa-home"></i>Back to Homepage</a>
+          <a href="#" onclick="openReportModal()"><i class="fas fa-flag"></i>Report this Supplier</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-box" id="chatBox">
+    </div>
+
+    <div class="chat-input">
+      <input type="text" id="messageInput" placeholder="Type a message..." />
+      <button id="sendBtn">Send</button>
+    </div>
+  </div>
+
+  <div class="receipt-modal" id="receiptModal">
+    <div class="receipt-modal-content">
+      <span class="close-modal" onclick="closeReceiptModal()">&times;</span>
+      <div class="receipt-header"><h3>Receipt Details</h3></div>
+      <div class="receipt-content" id="receiptContent">
+      </div>
+    </div>
+  </div>
+
+  <div class="report-modal" id="reportModal">
+    <div class="report-modal-content">
+      <span class="close-modal" onclick="closeReportModal()">&times;</span>
+      <div class="report-header"><h3>Report Supplier</h3></div>
+      <div class="report-body">
+        <label>Type of Problem</label>
+        <select id="reportCategory">
+          <option value="">Select Issue Type</option>
+          <option>Fake Item</option>
+          <option>Scam</option>
+          <option>Overpricing</option>
+          <option>Harassment</option>
+          <option>Spam</option>
+          <option>Others</option>
+        </select>
+        <label>Tell Us More</label>
+        <textarea id="reportDescription" rows="4" placeholder="Describe what happened..."></textarea>
+        <div class="report-modal-buttons">
+          <button class="btn-cancel" onclick="closeReportModal()">Cancel</button>
+          <button class="btn-submit" id="submitReport">Submit</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const mobileSidebarToggle = document.getElementById("mobileSidebarToggle");
+    const sidebar = document.getElementById("sidebar");
+    const sidebarOverlay = document.getElementById("sidebarOverlay");
+
+    const mobileProfileBtn = document.getElementById("mobileProfileBtn");
+    const mobileProfileDropdown = document.getElementById("mobileProfileDropdown");
+    const mobileMyProfileBtn = document.getElementById("mobileMyProfileBtn");
+    const mobileLogoutBtn = document.getElementById("mobileLogoutBtn");
+
+    mobileSidebarToggle.addEventListener("click", () => {
+      sidebar.classList.add("active");
+      document.body.classList.add("sidebar-active");
+    });
+
+    sidebarOverlay.addEventListener("click", () => {
+      sidebar.classList.remove("active");
+      document.body.classList.remove("sidebar-active");
+    });
+
+    document.querySelectorAll('.sidebar .menu a').forEach(link => {
+      link.addEventListener('click', () => {
+        sidebar.classList.remove("active");
+        document.body.classList.remove("sidebar-active");
+      });
+    });
+
+    mobileProfileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      mobileProfileDropdown.classList.toggle('show');
+    });
+
+    document.addEventListener('click', () => {
+      mobileProfileDropdown.classList.remove('show');
+    });
+
+    mobileProfileDropdown.addEventListener('click', (e) => e.stopPropagation());
+
+    mobileMyProfileBtn.addEventListener('click', () => {
+      window.location.href = 'profile.html';
+    });
+
+    mobileLogoutBtn.addEventListener('click', () => {
+      console.log('Mobile logout button clicked');
+    });
+
+    document.querySelector(".menu-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const menu = document.getElementById("dropdownMenu");
+      menu.style.display = menu.style.display === "block" ? "none" : "block";
+    });
+
+    document.addEventListener("click", () => {
+      document.getElementById("dropdownMenu").style.display = "none";
+    });
+
+    window.openReportModal = () => {
+      document.getElementById("reportModal").style.display = "flex";
+      document.getElementById("dropdownMenu").style.display = "none";
+    };
+    
+    window.closeReportModal = () => document.getElementById("reportModal").style.display = "none";
+    
+    window.closeReceiptModal = () => document.getElementById("receiptModal").style.display = "none";
+    
+    window.viewSupplier = function () {
+      const chatData = JSON.parse(localStorage.getItem("selectedChat"));
+      if (!chatData?.supplierId) return alert("Supplier information not available.");
+      localStorage.setItem("selectedSupplierId", chatData.supplierId);
+      window.location.href = "supplier-profile.html";
+    };
+
+    window.openReceiptModal = function (receipt) {
+      const modal = document.getElementById("receiptModal");
+      const content = document.getElementById("receiptContent");
+      if (!receipt) return;
+      
+      content.innerHTML = `
+        <table class="receipt-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Qty</th>
+              <th>Price</th>
+              <th>Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${receipt.products.map(p => `
+              <tr>
+                <td>${p.name}</td>
+                <td>${p.qty}</td>
+                <td>₱${Number(p.price).toFixed(2)}</td>
+                <td>₱${Number(p.subtotal || p.qty * p.price).toFixed(2)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th colspan="3" style="text-align:right;">Total</th>
+              <td style="color:#2f8d46;">₱${Number(receipt.total).toFixed(2)}</td>
+            </tr>
+          </tfoot>
+        </table>
+      `;
+      modal.style.display = "flex";
+    };
+
+    window.addEventListener('click', (e) => {
+      const modal = document.getElementById("receiptModal");
+      if (e.target === modal) {
+        closeReceiptModal();
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('Chat page loaded - logout.js should handle logout buttons');
+
+      const logoutBtn = document.getElementById('mobileLogoutBtn');
+      if (logoutBtn) {
+        console.log('Mobile logout button found and ready');
+      }
+    });
+  </script>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import { 
+    getFirestore, collection, query, where, onSnapshot, orderBy, addDoc, getDocs, doc, updateDoc, serverTimestamp, getDoc
+  } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDzCYriiINDxB0lTzkOR3_1po8QE3VgBi0",
+    authDomain: "findit-auth-cc584.firebaseapp.com",
+    projectId: "findit-auth-cc584",
+    storageBucket: "findit-auth-cc584.appspot.com",
+    messagingSenderId: "840740649159",
+    appId: "1:840740649159:web:7860da2f934b76587b26e2"
+  };
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const auth = getAuth(app);
+
+  async function loadUserProfile() {
+    try {
+      const currentUser = auth.currentUser;
+      if (!currentUser) return;
+
+      const userRef = doc(db, "users", currentUser.uid);
+      const userSnap = await getDoc(userRef);
+      
+      if (userSnap.exists()) {
+        const userData = userSnap.data();
+
+        const firstName = userData.fullname ? userData.fullname.split(' ')[0] : 'User';
+        document.getElementById("mobileUserGreeting").textContent = `Hi, ${firstName}`;
+
+        const role = userData.role || userData.type || 'user';
+        const roleDisplay = role === 'supplier' ? 'Supplier' : 
+                          role === 'retailer' ? 'Retailer' : 
+                          role === 'admin' ? 'Admin' : 'User';
+        document.getElementById("mobileUserRole").textContent = roleDisplay;
+        
+        const profileIcon = document.getElementById("mobileProfileIcon");
+        
+        if (userData.profilePhoto && !userData.profilePhoto.includes('via.placeholder.com')) {
+          profileIcon.style.backgroundImage = `url(${userData.profilePhoto})`;
+          profileIcon.style.backgroundSize = 'cover';
+          profileIcon.style.backgroundPosition = 'center';
+          profileIcon.style.width = '32px';
+          profileIcon.style.height = '32px';
+          profileIcon.style.borderRadius = '50%';
+          profileIcon.style.display = 'inline-block';
+          profileIcon.className = '';
+        } else {
+          profileIcon.className = 'fas fa-user-circle';
+          profileIcon.style.backgroundImage = '';
+          profileIcon.style.backgroundSize = '';
+          profileIcon.style.backgroundPosition = '';
+          profileIcon.style.width = '';
+          profileIcon.style.height = '';
+          profileIcon.style.borderRadius = '';
+          profileIcon.style.display = '';
+        }
+      }
+    } catch (error) {
+      console.error("Error loading user profile:", error);
+    }
+  }
+
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      loadUserProfile();
+    }
+  });
+
+  const chatBox = document.getElementById("chatBox");
+  const supplierNameEl = document.getElementById("supplierName");
+  const messageInput = document.getElementById("messageInput");
+  const sendBtn = document.getElementById("sendBtn");
+
+  const chatData = JSON.parse(localStorage.getItem("selectedChat"));
+  const supplierId = chatData?.supplierId;
+  const retailerId = chatData?.retailerId;
+
+  supplierNameEl.textContent = chatData?.supplierName || "Supplier";
+
+  const conversationKey = `${supplierId}_${retailerId}`;
+
+  const saved = JSON.parse(localStorage.getItem("selectedChat"));
+  const savedDocId = localStorage.getItem("messageDocId");
+  if (
+    savedDocId &&
+    (saved?.supplierId !== chatData?.supplierId ||
+    saved?.retailerId !== chatData?.retailerId)
+  ) {
+    localStorage.removeItem("messageDocId");
+  }
+
+  function scrollToBottom() {
+    chatBox.scrollTo({ top: chatBox.scrollHeight, behavior: "smooth" });
+  }
+
+  document.getElementById("submitReport").addEventListener("click", async () => {
+    const category = document.getElementById("reportCategory").value.trim();
+    const description = document.getElementById("reportDescription").value.trim();
+    
+    if (!category || !description) {
+      alert("⚠️ Please fill in all fields.");
+      return;
+    }
+
+    try {
+      const currentUser = auth.currentUser;
+      if (!currentUser) {
+        alert("❌ You must be logged in to submit a report.");
+        return;
+      }
+
+      await addDoc(collection(db, "reports"), {
+        reporterId: currentUser.uid,
+        supplierId: supplierId,
+        category,
+        description,
+        status: "Pending",
+        date: new Date().toISOString(),
+      });
+      
+      alert("✅ Report submitted successfully!");
+      closeReportModal();
+      document.getElementById("reportCategory").value = "";
+      document.getElementById("reportDescription").value = "";
+    } catch (error) {
+      console.error("Error submitting report:", error);
+      alert("❌ Failed to submit report.");
+    }
+  });
+
+  let messageDocId = localStorage.getItem("messageDocId");
+  async function ensureMessageDoc() {
+    if (messageDocId) return messageDocId;
+    const q = query(
+      collection(db, "messages"),
+      where("supplierId", "==", supplierId),
+      where("retailerId", "==", retailerId)
+    );
+    const snap = await getDocs(q);
+    if (!snap.empty) {
+      messageDocId = snap.docs[0].id;
+    } else {
+      const newDoc = await addDoc(collection(db, "messages"), {
+        supplierId,
+        retailerId,
+        createdAt: serverTimestamp(),
+      });
+      messageDocId = newDoc.id;
+    }
+    localStorage.setItem("messageDocId", messageDocId);
+    return messageDocId;
+  }
+
+  let unifiedUnsub = null;
+
+  sendBtn.addEventListener("click", async () => {
+    const text = messageInput.value.trim();
+    if (!text) return;
+
+    const msgId = await ensureMessageDoc();
+    const chatsRef = collection(db, "messages", msgId, "chats");
+
+    await addDoc(chatsRef, {
+      sender: "retailer",
+      text,
+      supplierId,
+      retailerId,
+      createdAt: serverTimestamp(),
+    });
+
+    await updateDoc(doc(db, "messages", msgId), {
+      lastMessage: text,
+      lastSender: "retailer",
+      timestamp: serverTimestamp(),
+    });
+
+    messageInput.value = "";
+    setTimeout(scrollToBottom, 300);
+  });
+
+  async function listenUnifiedMessages() {
+    if (unifiedUnsub) {
+      unifiedUnsub.forEach((unsub) => unsub());
+      unifiedUnsub = null;
+    }
+    unifiedUnsub = [];
+
+    const msgId = await ensureMessageDoc();
+    const ordersQ = query(
+      collection(db, "messages"),
+      where("supplierId", "==", supplierId),
+      where("retailerId", "==", retailerId),
+      orderBy("timestamp", "asc")
+    );
+    const chatsQ = query(
+      collection(db, "messages", msgId, "chats"),
+      orderBy("createdAt", "desc")
+    );
+
+    let allMessages = [];
+
+    const unsubOrders = onSnapshot(ordersQ, (snap) => {
+      const orderMsgs = [];
+      snap.forEach((docSnap) => {
+        const data = docSnap.data();
+        if (`${data.supplierId}_${data.retailerId}` !== conversationKey) return;
+        orderMsgs.push({
+          type: "order",
+          sender: "retailer",
+          message: data.message || "(No message provided)",
+          receipt: data.receipt,
+          delivery_date: data.delivery_date,
+          timestamp: data.timestamp?.toDate?.() || new Date(),
+        });
+        if (data.reply_message) {
+          orderMsgs.push({
+            type: "order",
+            sender: "supplier",
+            message: data.reply_message,
+            timestamp: data.timestamp?.toDate?.() || new Date(),
+          });
+        }
+      });
+      allMessages = [...allMessages.filter((m) => m.type !== "order"), ...orderMsgs];
+      renderUnified(allMessages);
+    });
+
+    const unsubChats = onSnapshot(chatsQ, (snapshot) => {
+      const chatMsgs = [];
+      snapshot.forEach((c) => {
+        const d = c.data();
+        if (`${d.supplierId}_${d.retailerId}` !== conversationKey) return;
+        chatMsgs.push({
+          type: "chat",
+          sender: d.sender,
+          message: d.text,
+          timestamp: d.createdAt?.toDate?.() || new Date(),
+        });
+      });
+      allMessages = [...allMessages.filter((m) => m.type !== "chat"), ...chatMsgs];
+      renderUnified(allMessages);
+    });
+
+    unifiedUnsub.push(unsubOrders, unsubChats);
+  }
+
+  function renderUnified(msgs) {
+    chatBox.innerHTML = "";
+ 
+    msgs.sort((a, b) => a.timestamp - b.timestamp);
+    
+    let lastDate = null;
+    
+    msgs.forEach((msg) => {
+      const currentDate = msg.timestamp ? new Date(msg.timestamp).toDateString() : new Date().toDateString();
+      if (currentDate !== lastDate) {
+        const dateDivider = document.createElement("div");
+        dateDivider.className = "date-divider";
+        dateDivider.textContent = msg.timestamp ? 
+          new Date(msg.timestamp).toLocaleDateString() : 
+          new Date().toLocaleDateString();
+        chatBox.appendChild(dateDivider);
+        lastDate = currentDate;
+      }
+
+      const messageDiv = document.createElement("div");
+      messageDiv.className = "message " + (msg.sender === "retailer" ? "you" : "supplier");
+      
+      const messageContent = document.createElement("div");
+      messageContent.className = "message-content";
+      
+      const messageText = document.createElement("div");
+      messageText.className = "message-text";
+      messageText.textContent = msg.message;
+      messageContent.appendChild(messageText);
+      
+      const messageTime = document.createElement("div");
+      messageTime.className = "message-time";
+      messageTime.textContent = msg.timestamp ? 
+        new Date(msg.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+      messageContent.appendChild(messageTime);
+      
+      messageDiv.appendChild(messageContent);
+      chatBox.appendChild(messageDiv);
+
+      if (msg.sender === "retailer" && (msg.receipt || msg.delivery_date)) {
+        const orderInfo = document.createElement("div");
+        orderInfo.className = "order-info";
+        
+        if (msg.receipt && msg.receipt.products) {
+          const receiptBtn = document.createElement("button");
+          receiptBtn.className = "toggle-btn";
+          receiptBtn.textContent = "View Receipt";
+          receiptBtn.onclick = () => openReceiptModal(msg.receipt);
+          orderInfo.appendChild(receiptBtn);
+        }
+        
+        if (msg.delivery_date) {
+          const deliveryText = document.createElement("span");
+          deliveryText.className = "delivery-info";
+          deliveryText.textContent = `Expected Delivery: ${msg.delivery_date}`;
+          orderInfo.appendChild(deliveryText);
+        }
+        
+        chatBox.appendChild(orderInfo);
+      }
+    });
+    
+    setTimeout(scrollToBottom, 100);
+  }
+
+  listenUnifiedMessages();
+
+  messageInput.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") {
+      sendBtn.click();
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindIt | Supplier Homepage</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script type="module" src="logout.js"></script>
+
+  <style>
+    :root {
+      --primary: #2f8d46;
+      --primary-dark: #256f38;
+      --primary-light: #e8f5e9;
+      --text: #333333;
+      --text-light: #666666;
+      --text-lighter: #888888;
+      --bg: #f9fafb;
+      --card-bg: #ffffff;
+      --shadow: 0 4px 20px rgba(0,0,0,0.08);
+      --shadow-light: 0 2px 10px rgba(0,0,0,0.05);
+      --radius: 12px;
+      --transition: all 0.3s ease;
+    }
+
+    .main-content {
+      margin-left: 240px;
+      padding: 30px;
+      width: calc(100% - 240px);
+      min-height: 100vh;
+      transition: margin-left 0.4s ease;
+    }
+
+    h2 { 
+      color: var(--primary); 
+      margin-bottom: 15px; 
+      font-size: 28px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+      gap: 20px;
+    }
+
+    .header-left { flex: 1; }
+
+    .header-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 15px;
+      min-width: 200px;
+    }
+
+    .search-container {
+      position: relative;
+      margin-bottom: 20px;
+      max-width: 400px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 45px 12px 15px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      background: white;
+    }
+
+    .search-input:focus { border-color: var(--primary); }
+
+    .search-icon {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #666;
+      font-size: 16px;
+    }
+
+    .button-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-bottom: 20px;
+    }
+
+    .button-bar button {
+      border: none;
+      padding: 10px 18px;
+      font-size: 14px;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: var(--transition);
+      min-width: 130px;
+      box-shadow: var(--shadow-light);
+    }
+
+    .add-btn { background: var(--primary); color: white; }
+    .add-btn:hover { background: var(--primary-dark); }
+
+    .bulk-btn { background: #0a58ca; color: white; }
+    .bulk-btn:hover { background: #084298; }
+
+    .del-selected { background: #dc3545; color: white; }
+    .del-selected:hover { background: #b02a37; }
+
+    .update-stock-btn { background: #ffc107; color: #000; }
+    .update-stock-btn:hover { background: #e0a800; }
+
+    .table-wrapper {
+      overflow-x: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #4caf50 #f1f1f1;
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-light);
+      margin-bottom: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 700px;
+    }
+
+    th, td {
+      border-bottom: 1px solid #ddd;
+      padding: 10px;
+      text-align: left;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    th { 
+      background: var(--light-green); 
+      color: var(--green); 
+      font-weight: 600;
+    }
+
+    tr:hover td { background-color: #f3f9f4; }
+
+    .out-of-stock,
+    .low-stock {
+      color: #dc3545;
+      font-weight: bold;
+    }
+
+    .edit-btn,
+    .del-btn,
+    .view-btn {
+      border: none;
+      padding: 6px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: var(--transition);
+      font-size: 13px;
+    }
+
+    .edit-btn { background: #ffc107; color: #000; }
+    .edit-btn:hover { background: #e0a800; }
+
+    .del-btn { background: #dc3545; color: #fff; }
+    .del-btn:hover { background: #b02a37; }
+
+    .view-btn { background: #0d6efd; color: #fff; }
+    .view-btn:hover { background: #0b5ed7; }
+
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 20px;
+      gap: 15px;
+      width: 100%;
+    }
+
+    .pagination button {
+      padding: 10px 16px;
+      border: 1px solid #ddd;
+      background: white;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: var(--transition);
+      font-weight: 600;
+      min-width: 100px;
+    }
+
+    .pagination button:hover:not(:disabled) {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .pagination button:disabled {
+      background: #f1f1f1;
+      color: #999;
+      cursor: not-allowed;
+      border-color: #ddd;
+    }
+
+    .pagination-info {
+      font-size: 14px;
+      color: var(--text-light);
+      font-weight: 600;
+      margin: 0 10px;
+    }
+    .stocks-log-section { margin-top: 40px; }
+
+    .stock-change.positive {
+      color: var(--primary);
+      font-weight: bold;
+    }
+
+    .stock-change.negative {
+      color: #dc3545;
+      font-weight: bold;
+    }
+
+    .expiry-date {
+      color: #888888;
+      font-size: 12px;
+    }
+
+    .expired {
+      color: #dc3545;
+      font-weight: bold;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; 
+      left: 0;
+      width: 100%; 
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 10000;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: var(--radius);
+      padding: 25px;
+      width: 400px;
+      text-align: center;
+      position: relative;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn { 
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-content h3 { 
+      margin: 5px 0 20px; 
+      color: var(--primary); 
+    }
+
+    .close { 
+      position: absolute; 
+      top: 10px; 
+      right: 15px; 
+      font-size: 22px; 
+      cursor: pointer; 
+      color: #555; 
+    }
+
+    #viewModal img {
+      width: 150px;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin: 0 auto 15px;
+      display: block;
+    }
+
+    #updateStockModal label {
+      display: block;
+      text-align: left;
+      font-weight: bold;
+      margin-top: 15px;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    #updateStockModal input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      margin-bottom: 10px;
+      box-sizing: border-box;
+    }
+
+    .autocomplete {
+      position: relative;
+      display: inline-block;
+      width: 100%;
+    }
+
+    .autocomplete-items {
+      position: absolute;
+      border: 1px solid #d4d4d4;
+      border-bottom: none;
+      border-top: none;
+      z-index: 99;
+      top: 100%;
+      left: 0;
+      right: 0;
+      max-height: 200px;
+      overflow-y: auto;
+      background: white;
+    }
+
+    .autocomplete-items div {
+      padding: 10px;
+      cursor: pointer;
+      border-bottom: 1px solid #d4d4d4;
+      text-align: left;
+    }
+
+    .autocomplete-items div:hover {
+      background-color: #e9e9e9;
+    }
+
+    .autocomplete-active {
+      background-color: var(--primary) !important;
+      color: white;
+    }
+
+    #updateStockModal .btn-group {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    #updateStockModal .btn {
+      flex: 1;
+      border: none;
+      padding: 10px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      color: white;
+      transition: var(--transition);
+    }
+
+    #updateStockModal .back-btn { background: #6c757d; }
+    #updateStockModal .back-btn:hover { background: #5a6268; }
+
+    #updateStockModal .submit-btn { background: var(--primary); }
+    #updateStockModal .submit-btn:hover { background: var(--primary-dark); }
+
+    @media (max-width: 768px) {
+      .main-content { margin-left: 0; padding: 20px 15px; margin-top: 50px; width: 100%; }
+
+      .section-header { flex-direction: column; align-items: stretch; gap: 15px; }
+
+      .header-right { align-items: stretch; min-width: auto; }
+
+      .button-bar { 
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        width: 100%;
+      }
+
+      .button-bar button { width: 100%; min-width: auto; padding: 10px 15px; font-size: 13px; }
+
+      h2 { text-align: center; font-size: 24px; margin-bottom: 10px; }
+
+      .table-wrapper { border-radius: 8px; box-shadow: none; }
+
+      table { font-size: 13px; min-width: 600px; }
+      th, td { padding: 8px; }
+
+      .modal-content { width: 95%; max-width: 350px; padding: 20px; margin: 20px; }
+
+      #viewModal img { width: 120px; height: 120px; }
+
+      .pagination { gap: 3px; margin-top: 15px; }
+
+      .pagination button {
+        min-width: 65px;
+        padding: 5px 8px;
+        font-size: 11px;
+      }
+
+      .pagination-info {
+        font-size: 11px;
+        margin: 0 5px;
+        white-space: nowrap;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .main-content { padding: 15px 10px; }
+
+      .button-bar { grid-template-columns: 1fr 1fr; gap: 8px; }
+
+      .button-bar button { padding: 10px 12px; font-size: 12px; }
+
+      h2 { font-size: 22px; }
+
+      .search-container { max-width: 100%; }
+
+      .pagination button {
+        min-width: 70px;
+        padding: 6px 10px;
+        font-size: 12px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .main-content { padding: 10px 8px; }
+
+      .button-bar button { padding: 8px 10px; font-size: 11px; }
+
+      h2 { font-size: 20px; }
+
+      .pagination button {
+        min-width: 60px;
+        padding: 5px 8px;
+        font-size: 11px;
+      }
+    }
+
+    .stocks-log-section h2 {
+      text-align: left !important;
+      width: 100%;
+      margin-bottom: 15px;
+      margin-left: 10px;
+    }
+  </style>
+</head>
+<body>
+  <nav class="mobile-navbar">
+    <div class="nav-content">
+      <button class="sidebar-toggle" id="mobileSidebarToggle">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <div class="mobile-profile-section">
+        <button class="mobile-profile-btn" id="mobileProfileBtn">
+          <i class="fas fa-user-circle"></i>
+        </button>
+
+        <div class="mobile-profile-dropdown" id="mobileProfileDropdown">
+          <div class="user-info">
+            <div class="greeting" id="mobileUserGreeting">Hi, Supplier</div>
+            <div class="role" id="mobileUserRole">Supplier</div>
+          </div>
+
+          <button class="dropdown-item" id="mobileMyProfileBtn">
+            <i class="fas fa-user"></i> My Profile
+          </button>
+
+          <button class="dropdown-item" id="mobileLogoutBtn">
+            <i class="fas fa-sign-out-alt"></i> Log Out
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="sidebar" id="sidebar">
+    <div class="logo">
+      <img src="assets/images/Minimalist_color_Canva-removebg-preview.png" alt="FindIt Logo" />
+    </div>
+
+    <div class="menu">
+      <a href="supplier-home.html" class="active"><i class="fas fa-home"></i> Home</a>
+      <a href="supplier-messages.html"><i class="fas fa-envelope"></i> Messages</a>
+      <a href="supplier-transaction.html"><i class="fas fa-receipt"></i> Transactions</a>
+    </div>
+  </div>
+
+  <div class="main-content">
+
+    <div class="header">
+      <div class="profile-section">
+        <button class="profile-btn" id="profileBtn">
+          <i class="fas fa-user-circle"></i>
+        </button>
+
+        <div class="profile-dropdown" id="profileDropdown">
+          <div class="user-info">
+            <div class="greeting" id="userGreeting">Hi, Supplier</div>
+            <div class="role" id="userRole">Supplier</div>
+          </div>
+
+          <button class="dropdown-item" id="myProfileBtn">
+            <i class="fas fa-user"></i> My Profile
+          </button>
+
+          <button class="dropdown-item" id="logoutBtn">
+            <i class="fas fa-sign-out-alt"></i> Log Out
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <div class="header-left">
+        <div class="search-container">
+          <input type="text" class="search-input" id="searchInput" placeholder="Search products...">
+          <i class="fas fa-search search-icon"></i>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="button-bar">
+          <button class="add-btn" onclick="window.location.href='add-product.html'">
+            <i class="fas fa-plus"></i> Add Product
+          </button>
+
+          <button class="bulk-btn" onclick="window.location.href='bulk-upload.html'">
+            <i class="fas fa-upload"></i> Bulk Upload
+          </button>
+
+          <button class="update-stock-btn" id="updateStockBtn">
+            <i class="fas fa-edit"></i> Update Stock
+          </button>
+
+          <button class="del-selected" id="deleteSelected">
+            <i class="fas fa-trash"></i> Delete Selected
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrapper" id="tableSection">
+      <table id="productTable">
+        <thead>
+          <tr>
+            <th><input type="checkbox" id="selectAll"></th>
+            <th>Product Name</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Packaging</th>
+            <th>Stock</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody id="productsTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="pagination-container" id="productsPaginationContainer">
+      <div class="pagination">
+        <button id="productsPrevPage" disabled>
+          <i class="fas fa-chevron-left"></i> Previous
+        </button>
+
+        <span class="pagination-info" id="productsPageInfo">Page 1 of 1</span>
+
+        <button id="productsNextPage" disabled>
+          Next <i class="fas fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="stocks-log-section">
+      <div class="section-header">
+        <div class="header-left">
+          <h2>Stocks Log</h2>
+        </div>
+      </div>
+
+      <div class="table-wrapper" id="stocksLogSection">
+        <table id="stocksLogTable">
+          <thead>
+            <tr>
+              <th>Date & Time</th>
+              <th>Product Name</th>
+              <th>Previous Stock</th>
+              <th>New Stock</th>
+              <th>Change</th>
+              <th>Expiry Date</th>
+            </tr>
+          </thead>
+
+          <tbody id="stocksLogBody"></tbody>
+        </table>
+      </div>
+
+      <div class="pagination-container" id="stocksLogPaginationContainer">
+        <div class="pagination">
+          <button id="stocksLogPrevPage" disabled>
+            <i class="fas fa-chevron-left"></i> Previous
+          </button>
+
+          <span class="pagination-info" id="stocksLogPageInfo">Page 1 of 1</span>
+
+          <button id="stocksLogNextPage" disabled>
+            Next <i class="fas fa-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal" id="viewModal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+
+      <img id="viewImage" src="" alt="Product Image" />
+
+      <h3 id="viewName"></h3>
+
+      <p><strong>Category:</strong> <span id="viewCategory"></span></p>
+      <p><strong>Packaging:</strong> <span id="viewPackaging"></span></p>
+      <p><strong>Availability:</strong> <span id="viewAvailability"></span></p>
+      <p><strong>Stock:</strong> <span id="viewStock"></span></p>
+
+      <p>
+        <strong>Expiry Date:</strong>
+        <span id="viewExpiry" class="expiry-date"></span>
+      </p>
+    </div>
+  </div>
+
+  <div class="modal" id="updateStockModal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+
+      <h3>Update Product Stock</h3>
+
+      <label>Enter Product Name:</label>
+      <div class="autocomplete">
+        <input
+          type="text"
+          id="productSearch"
+          placeholder="Start typing product name..."
+          autocomplete="off"
+        />
+      </div>
+
+      <label>Stock to Add:</label>
+      <input
+        type="number"
+        id="newStockQuantity"
+        placeholder="Enter stock to add (use negative to reduce)"
+      />
+
+      <label>Expiry Date:</label>
+      <input type="date" id="expiryDate" />
+
+      <input type="hidden" id="selectedProductId" />
+
+      <div class="btn-group">
+        <button class="btn back-btn" id="cancelStockUpdate">Cancel</button>
+        <button class="btn submit-btn" id="saveStockUpdate">Update Stock</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const mobileSidebarToggle = document.getElementById("mobileSidebarToggle");
+    const sidebar = document.getElementById("sidebar");
+    const sidebarOverlay = document.getElementById("sidebarOverlay");
+
+    const mobileProfileBtn = document.getElementById("mobileProfileBtn");
+    const mobileProfileDropdown = document.getElementById("mobileProfileDropdown");
+    const mobileMyProfileBtn = document.getElementById("mobileMyProfileBtn");
+
+    const profileBtn = document.getElementById("profileBtn");
+    const profileDropdown = document.getElementById("profileDropdown");
+    const myProfileBtn = document.getElementById("myProfileBtn");
+
+    mobileSidebarToggle.addEventListener("click", () => {
+      sidebar.classList.add("active");
+      document.body.classList.add("sidebar-active");
+    });
+
+    sidebarOverlay.addEventListener("click", () => {
+      sidebar.classList.remove("active");
+      document.body.classList.remove("sidebar-active");
+    });
+
+    document.querySelectorAll(".sidebar .menu a").forEach((link) => {
+      link.addEventListener("click", () => {
+        sidebar.classList.remove("active");
+        document.body.classList.remove("sidebar-active");
+      });
+    });
+
+    mobileProfileBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      mobileProfileDropdown.classList.toggle("show");
+    });
+
+    profileBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      profileDropdown.classList.toggle("show");
+    });
+
+    document.addEventListener("click", () => {
+      mobileProfileDropdown.classList.remove("show");
+      profileDropdown.classList.remove("show");
+    });
+
+    mobileProfileDropdown.addEventListener("click", (e) => e.stopPropagation());
+    profileDropdown.addEventListener("click", (e) => e.stopPropagation());
+
+    mobileMyProfileBtn.addEventListener("click", () => {
+      window.location.href = "supplier-profile-page.html";
+    });
+
+    myProfileBtn.addEventListener("click", () => {
+      window.location.href = "supplier-profile-page.html";
+    });
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      query,
+      where,
+      onSnapshot,
+      deleteDoc,
+      doc,
+      getDoc,
+      updateDoc,
+      addDoc,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDzCYriiINDxB0lTzkOR3_1po8QE3VgBi0",
+      authDomain: "findit-auth-cc584.firebaseapp.com",
+      projectId: "findit-auth-cc584",
+      storageBucket: "findit-auth-cc584.appspot.com",
+      messagingSenderId: "840740649159",
+      appId: "1:840740649159:web:7860da2f934b76587b26e2"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const productsTableBody = document.getElementById("productsTableBody");
+    const stocksLogBody = document.getElementById("stocksLogBody");
+    const selectAll = document.getElementById("selectAll");
+    const deleteSelected = document.getElementById("deleteSelected");
+    const searchInput = document.getElementById("searchInput");
+
+    const productsPrevPage = document.getElementById("productsPrevPage");
+    const productsNextPage = document.getElementById("productsNextPage");
+    const productsPageInfo = document.getElementById("productsPageInfo");
+    const productsPaginationContainer = document.getElementById("productsPaginationContainer");
+
+    const stocksLogPrevPage = document.getElementById("stocksLogPrevPage");
+    const stocksLogNextPage = document.getElementById("stocksLogNextPage");
+    const stocksLogPageInfo = document.getElementById("stocksLogPageInfo");
+    const stocksLogPaginationContainer = document.getElementById("stocksLogPaginationContainer");
+
+    const modal = document.getElementById("viewModal");
+    const closeModal = document.querySelector(".close");
+    const updateStockModal = document.getElementById("updateStockModal");
+    const updateStockBtn = document.getElementById("updateStockBtn");
+    const productSearch = document.getElementById("productSearch");
+    const newStockQuantity = document.getElementById("newStockQuantity");
+    const expiryDate = document.getElementById("expiryDate");
+    const selectedProductId = document.getElementById("selectedProductId");
+    const saveStockUpdate = document.getElementById("saveStockUpdate");
+    const cancelStockUpdate = document.getElementById("cancelStockUpdate");
+
+    let productsCurrentPage = 1;
+    let stocksLogCurrentPage = 1;
+    const productsPerPage = 5;
+    const stocksLogPerPage = 5;
+    let allProducts = [];
+    let filteredProducts = [];
+    let allStocksLog = [];
+    expiryDate.min = new Date().toISOString().split("T")[0];
+
+    function getFirstName(fullName) {
+      if (!fullName) return "Supplier";
+      return fullName.split(" ")[0];
+    }
+
+    function updateProfileIcons(photoUrl) {
+      const desktopIcon = document.querySelector(".profile-btn i");
+      const mobileIcon = document.querySelector(".mobile-profile-btn i");
+
+      [desktopIcon, mobileIcon].forEach((icon) => {
+        if (icon && photoUrl && !photoUrl.includes("via.placeholder.com")) {
+          icon.className = "";
+          icon.style.backgroundImage = `url(${photoUrl})`;
+          icon.style.backgroundSize = "cover";
+          icon.style.backgroundPosition = "center";
+          icon.style.width = "32px";
+          icon.style.height = "32px";
+          icon.style.borderRadius = "50%";
+          icon.style.display = "inline-block";
+        }
+      });
+    }
+
+    async function loadUserProfile(userId) {
+      try {
+        const userRef = doc(db, "users", userId);
+        const userSnap = await getDoc(userRef);
+
+        if (userSnap.exists()) {
+          const userData = userSnap.data();
+          const firstName = getFirstName(userData.fullname || userData.name);
+
+          document.getElementById("userGreeting").textContent = `Hi, ${firstName}`;
+          document.getElementById("mobileUserGreeting").textContent = `Hi, ${firstName}`;
+
+          if (userData.profilePhoto) {
+            updateProfileIcons(userData.profilePhoto);
+          }
+        }
+      } catch (error) {
+        console.error("Error loading user profile:", error);
+      }
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        return;
+      }
+
+      loadUserProfile(user.uid);
+      loadProducts(user);
+      loadStocksLog(user);
+    });
+
+    function loadProducts(user) {
+      const q = query(collection(db, "products"), where("supplierId", "==", user.uid));
+
+      onSnapshot(
+        q,
+        (snapshot) => {
+          allProducts = [];
+
+          snapshot.forEach((docSnap) => {
+            const p = docSnap.data();
+            allProducts.push({
+              id: docSnap.id,
+              name: p.name,
+              category: p.category,
+              price: p.price,
+              packaging: p.packaging || "Per Piece",
+              stock: p.stock || 0,
+              imageUrl: p.imageUrl,
+              availability: p.availability,
+              expiryDate: p.expiryDate || null
+            });
+          });
+
+          filteredProducts = [...allProducts];
+
+          filteredProducts.sort((a, b) => {
+            if (a.stock === 0 && b.stock !== 0) return -1;
+            if (b.stock === 0 && a.stock !== 0) return 1;
+
+            if (a.stock < 10 && b.stock >= 10) return -1;
+            if (b.stock < 10 && a.stock >= 10) return 1;
+
+            if (a.stock !== b.stock) return a.stock - b.stock;
+
+            return a.name.localeCompare(b.name);
+          });
+
+          renderProductsPagination();
+        },
+        (error) => {
+          console.error("Error loading products:", error);
+        }
+      );
+    }
+
+    function renderProductsPagination() {
+      const totalPages = Math.ceil(filteredProducts.length / productsPerPage);
+      const startIndex = (productsCurrentPage - 1) * productsPerPage;
+      const endIndex = startIndex + productsPerPage;
+      const currentProducts = filteredProducts.slice(startIndex, endIndex);
+
+      productsPrevPage.disabled = productsCurrentPage === 1;
+      productsNextPage.disabled = productsCurrentPage === totalPages || totalPages === 0;
+      productsPageInfo.textContent = `Page ${productsCurrentPage} of ${totalPages}`;
+
+      productsPaginationContainer.style.display =
+        filteredProducts.length <= productsPerPage ? "none" : "flex";
+
+      productsTableBody.innerHTML = "";
+
+      if (currentProducts.length === 0) {
+        productsTableBody.innerHTML = `<tr><td colspan="7">No products found.</td></tr>`;
+        return;
+      }
+
+      currentProducts.forEach((product) => {
+        let stockDisplay = product.stock;
+
+        if (product.stock === 0) {
+          stockDisplay = `<span class="out-of-stock">${product.stock}</span>`;
+        } else if (product.stock < 10) {
+          stockDisplay = `<span class="low-stock">${product.stock}</span>`;
+        }
+
+        productsTableBody.insertAdjacentHTML(
+          "beforeend",
+          `
+          <tr data-id="${product.id}">
+            <td><input type="checkbox" class="select-product"></td>
+            <td>${product.name}</td>
+            <td>${product.category}</td>
+            <td>₱${Number(product.price).toFixed(2)}</td>
+            <td>${product.packaging}</td>
+            <td>${stockDisplay}</td>
+            <td>
+              <button class="view-btn" data-id="${product.id}">
+                <i class="fas fa-eye"></i>
+              </button>
+              <button class="edit-btn">
+                <i class="fas fa-edit"></i>
+              </button>
+              <button class="del-btn" data-id="${product.id}">
+                <i class="fas fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+        `
+        );
+      });
+
+      bindProductActions();
+    }
+
+    productsPrevPage.addEventListener("click", () => {
+      if (productsCurrentPage > 1) {
+        productsCurrentPage--;
+        renderProductsPagination();
+      }
+    });
+
+    productsNextPage.addEventListener("click", () => {
+      const totalPages = Math.ceil(filteredProducts.length / productsPerPage);
+
+      if (productsCurrentPage < totalPages) {
+        productsCurrentPage++;
+        renderProductsPagination();
+      }
+    });
+
+    function handleSearch() {
+      const searchTerm = searchInput.value.toLowerCase().trim();
+
+      if (searchTerm === "") {
+        filteredProducts = [...allProducts];
+      } else {
+        filteredProducts = allProducts.filter(
+          (product) =>
+            product.name.toLowerCase().includes(searchTerm) ||
+            product.category.toLowerCase().includes(searchTerm)
+        );
+      }
+
+      filteredProducts.sort((a, b) => {
+        if (a.stock === 0 && b.stock !== 0) return -1;
+        if (b.stock === 0 && a.stock !== 0) return 1;
+        if (a.stock < 10 && b.stock >= 10) return -1;
+        if (b.stock < 10 && a.stock >= 10) return 1;
+        if (a.stock !== b.stock) return a.stock - b.stock;
+        return a.name.localeCompare(b.name);
+      });
+
+      productsCurrentPage = 1;
+      renderProductsPagination();
+    }
+
+    searchInput.addEventListener("input", handleSearch);
+
+    function loadStocksLog(user) {
+      const q = query(
+        collection(db, "stocksLog"),
+        where("supplierId", "==", user.uid),
+        orderBy("timestamp", "desc")
+      );
+
+      onSnapshot(
+        q,
+        (snapshot) => {
+          allStocksLog = [];
+          stocksLogBody.innerHTML = "";
+
+          if (snapshot.empty) {
+            stocksLogBody.innerHTML =
+              `<tr><td colspan="6">No stock updates yet.</td></tr>`;
+            stocksLogPaginationContainer.style.display = "none";
+            return;
+          }
+
+          snapshot.forEach((docSnap) => {
+            const log = docSnap.data();
+            allStocksLog.push(log);
+          });
+
+          renderStocksLogPagination();
+        },
+        (error) => {
+          console.error("Error loading stocks log:", error);
+          stocksLogBody.innerHTML =
+            `<tr><td colspan="6">Error loading stock history</td></tr>`;
+          stocksLogPaginationContainer.style.display = "none";
+        }
+      );
+    }
+
+    function renderStocksLogPagination() {
+      const totalPages = Math.ceil(allStocksLog.length / stocksLogPerPage);
+      const startIndex = (stocksLogCurrentPage - 1) * stocksLogPerPage;
+      const endIndex = startIndex + stocksLogPerPage;
+      const currentStocksLog = allStocksLog.slice(startIndex, endIndex);
+
+      stocksLogPrevPage.disabled = stocksLogCurrentPage === 1;
+      stocksLogNextPage.disabled =
+        stocksLogCurrentPage === totalPages || totalPages === 0;
+      stocksLogPageInfo.textContent = `Page ${stocksLogCurrentPage} of ${totalPages}`;
+
+      stocksLogPaginationContainer.style.display =
+        allStocksLog.length <= stocksLogPerPage ? "none" : "flex";
+
+      stocksLogBody.innerHTML = "";
+
+      if (currentStocksLog.length === 0) {
+        stocksLogBody.innerHTML =
+          `<tr><td colspan="6">No stock updates yet.</td></tr>`;
+        return;
+      }
+
+      currentStocksLog.forEach((log) => {
+        const change = log.change;
+        const changeClass =
+          change > 0 ? "positive" : change < 0 ? "negative" : "";
+        const changeSymbol = change > 0 ? "+" : "";
+
+        let expiryDisplay = "Not set";
+
+        if (log.expiryDate) {
+          const expiry = new Date(log.expiryDate);
+          expiryDisplay = expiry.toLocaleDateString();
+
+          const today = new Date();
+          if (expiry < today) {
+            expiryDisplay = `<span class="expired">${expiryDisplay} (Expired)</span>`;
+          } else {
+            expiryDisplay = `<span class="expiry-date">${expiryDisplay}</span>`;
+          }
+        }
+
+        stocksLogBody.innerHTML += `
+          <tr>
+            <td>${
+              log.timestamp
+                ? new Date(log.timestamp.toDate()).toLocaleString()
+                : "N/A"
+            }</td>
+            <td>${log.productName}</td>
+            <td>${log.previousStock}</td>
+            <td>${log.newStock}</td>
+            <td class="stock-change ${changeClass}">${changeSymbol}${change}</td>
+            <td>${expiryDisplay}</td>
+          </tr>
+        `;
+      });
+    }
+
+    stocksLogPrevPage.addEventListener("click", () => {
+      if (stocksLogCurrentPage > 1) {
+        stocksLogCurrentPage--;
+        renderStocksLogPagination();
+      }
+    });
+
+    stocksLogNextPage.addEventListener("click", () => {
+      const totalPages = Math.ceil(allStocksLog.length / stocksLogPerPage);
+      if (stocksLogCurrentPage < totalPages) {
+        stocksLogCurrentPage++;
+        renderStocksLogPagination();
+      }
+    });
+
+    function bindProductActions() {
+      document.querySelectorAll(".edit-btn").forEach((btn) => {
+        btn.onclick = (e) => {
+          const row = e.target.closest("tr");
+          const productId = row.dataset.id;
+          const product = allProducts.find((p) => p.id === productId);
+
+          if (product) {
+            const data = {
+              id: product.id,
+              name: product.name,
+              category: product.category,
+              price: product.price,
+              packaging: product.packaging,
+              stock: product.stock,
+              expiryDate: product.expiryDate
+            };
+
+            localStorage.setItem("editProductData", JSON.stringify(data));
+            window.location.href = "edit-product.html";
+          }
+        };
+      });
+
+      document.querySelectorAll(".del-btn").forEach((btn) => {
+        btn.onclick = async () => {
+          const id = btn.dataset.id;
+
+          if (confirm("Delete this product?")) {
+            try {
+              await deleteDoc(doc(db, "products", id));
+              alert("Product deleted successfully!");
+            } catch (error) {
+              console.error("Delete error:", error);
+              alert("Failed to delete product");
+            }
+          }
+        };
+      });
+
+      document.querySelectorAll(".view-btn").forEach((btn) => {
+        btn.onclick = async () => {
+          const id = btn.dataset.id;
+
+          try {
+            const docSnap = await getDoc(doc(db, "products", id));
+            const p = docSnap.data();
+
+            if (!p) return;
+
+            document.getElementById("viewImage").src =
+              p.imageUrl ||
+              "https://upload.wikimedia.org/wikipedia/commons/6/65/No-Image-Placeholder.svg";
+            document.getElementById("viewName").textContent = p.name;
+            document.getElementById("viewCategory").textContent = p.category;
+            document.getElementById("viewPackaging").textContent =
+              p.packaging || "Per Piece";
+            document.getElementById("viewAvailability").textContent =
+              p.availability;
+            document.getElementById("viewStock").textContent = p.stock ?? 0;
+
+            const expiryElement = document.getElementById("viewExpiry");
+
+            if (p.expiryDate) {
+              const expiry = new Date(p.expiryDate);
+              const today = new Date();
+
+              if (expiry < today) {
+                expiryElement.textContent =
+                  expiry.toLocaleDateString() + " (Expired)";
+                expiryElement.className = "expired";
+              } else {
+                expiryElement.textContent = expiry.toLocaleDateString();
+                expiryElement.className = "expiry-date";
+              }
+            } else {
+              expiryElement.textContent = "Not set";
+              expiryElement.className = "expiry-date";
+            }
+
+            modal.style.display = "flex";
+          } catch (error) {
+            console.error("View error:", error);
+          }
+        };
+      });
+    }
+
+    updateStockBtn.addEventListener("click", () => {
+      productSearch.value = "";
+      newStockQuantity.value = "";
+      expiryDate.value = "";
+      selectedProductId.value = "";
+      updateStockModal.style.display = "flex";
+
+      setTimeout(() => {
+        productSearch.focus();
+      }, 100);
+    });
+
+    productSearch.addEventListener("input", function () {
+      const searchTerm = this.value.toLowerCase();
+      closeAllLists();
+
+      if (!searchTerm) return;
+
+      const filtered = allProducts.filter((p) =>
+        p.name.toLowerCase().includes(searchTerm)
+      );
+
+      if (filtered.length > 0) {
+        const list = document.createElement("div");
+        list.setAttribute("class", "autocomplete-items");
+
+        filtered.forEach((product) => {
+          const item = document.createElement("div");
+          item.innerHTML = `<strong>${product.name}</strong> - Stock: ${product.stock}
+            <input type='hidden' value='${product.name}'>`;
+
+          item.addEventListener("click", function () {
+            productSearch.value = product.name;
+            selectedProductId.value = product.id;
+            closeAllLists();
+          });
+
+          list.appendChild(item);
+        });
+
+        this.parentNode.appendChild(list);
+      }
+    });
+
+    function closeAllLists(elmnt) {
+      const items = document.getElementsByClassName("autocomplete-items");
+
+      for (let i = 0; i < items.length; i++) {
+        if (elmnt !== items[i] && elmnt !== productSearch) {
+          items[i].parentNode.removeChild(items[i]);
+        }
+      }
+    }
+
+    document.addEventListener("click", (e) => {
+      closeAllLists(e.target);
+    });
+
+    saveStockUpdate.addEventListener("click", async () => {
+      const productId = selectedProductId.value;
+      const stockToAdd = parseInt(newStockQuantity.value);
+      const expiry = expiryDate.value;
+      const user = auth.currentUser;
+
+      if (!productId || isNaN(stockToAdd)) {
+        alert("Please select a product and enter valid stock quantity");
+        return;
+      }
+
+      const selectedProduct = allProducts.find((p) => p.id === productId);
+
+      if (!selectedProduct) {
+        alert("Product not found");
+        return;
+      }
+
+      const currentStock = selectedProduct.stock || 0;
+      const newStock = currentStock + stockToAdd;
+      const productName = selectedProduct.name;
+
+      if (newStock < 0) {
+        alert("Cannot reduce stock below 0");
+        return;
+      }
+
+      try {
+        await updateDoc(doc(db, "products", productId), {
+          stock: newStock,
+          expiryDate: expiry
+        });
+
+        const logData = {
+          productId: productId,
+          productName: productName,
+          previousStock: currentStock,
+          newStock: newStock,
+          change: stockToAdd,
+          expiryDate: expiry,
+          supplierId: user.uid,
+          updatedBy: user.email,
+          timestamp: serverTimestamp()
+        };
+
+        await addDoc(collection(db, "stocksLog"), logData);
+
+        alert(
+          `Stock updated successfully! ${
+            stockToAdd >= 0 ? "Added" : "Reduced"
+          } ${Math.abs(stockToAdd)} units. New stock: ${newStock}`
+        );
+
+        updateStockModal.style.display = "none";
+        productSearch.value = "";
+        newStockQuantity.value = "";
+        expiryDate.value = "";
+        selectedProductId.value = "";
+      } catch (error) {
+        console.error("Error updating stock:", error);
+        alert("Failed to update stock: " + error.message);
+      }
+    });
+
+    cancelStockUpdate.addEventListener("click", () => {
+      updateStockModal.style.display = "none";
+    });
+
+    document
+      .querySelector("#updateStockModal .close")
+      .addEventListener("click", () => {
+        updateStockModal.style.display = "none";
+      });
+
+    closeModal.onclick = () => (modal.style.display = "none");
+
+    window.onclick = (e) => {
+      if (e.target === modal) modal.style.display = "none";
+      if (e.target === updateStockModal) updateStockModal.style.display = "none";
+    };
+
+    selectAll.addEventListener("change", () => {
+      document
+        .querySelectorAll(".select-product")
+        .forEach((cb) => (cb.checked = selectAll.checked));
+    });
+
+    deleteSelected.addEventListener("click", async () => {
+      const checked = document.querySelectorAll(".select-product:checked");
+
+      if (!checked.length) {
+        alert("No products selected.");
+        return;
+      }
+
+      if (confirm(`Delete ${checked.length} selected product(s)?`)) {
+        try {
+          for (const cb of checked) {
+            const row = cb.closest("tr");
+            await deleteDoc(doc(db, "products", row.dataset.id));
+          }
+
+          alert("Selected products deleted!");
+        } catch (error) {
+          console.error("Delete error:", error);
+          alert("Failed to delete products");
+        }
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindIt | Sign Up</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: rgb(192, 235, 192);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      padding: 40px 45px;
+      border-radius: 16px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+      width: 480px;
+      text-align: center;
+      transition: 0.3s ease;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .container:hover { transform: translateY(-3px); }
+
+    .logo img { width: 170px; height: auto; }
+
+    h2 { color: #2f8d46; margin-bottom: 25px; font-size: 23px; font-weight: bold; }
+
+    input, select {
+      width: 100%;
+      padding: 14px;
+      margin: 10px 0 5px;
+      border-radius: 10px;
+      border: 1px solid #e0e0e0;
+      font-size: 15px;
+      transition: all 0.3s ease;
+      box-sizing: border-box;
+      background: #fafafa;
+    }
+input:focus, select:focus {
+  border: 2px solid #2f8d46;
+  outline: none;
+  background: white;
+}
+
+    .file-upload-group {
+      margin: 20px 0;
+      text-align: left;
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 10px;
+    }
+
+    .file-upload-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      color: #2f8d46;
+      margin-bottom: 10px;
+    }
+
+    .file-upload-label i {
+      color: #2f8d46;
+      font-size: 14px;
+    }
+
+  .file-input-container {
+  display: flex;
+  flex-direction: column; 
+  gap: 8px; 
+  margin-bottom: 8px;
+  background: white;
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.file-select-btn {
+  background: #6c757d;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s;
+  font-size: 13px;
+  white-space: nowrap;
+  width: 100%; 
+}
+
+   .file-name {
+  color: #666;
+  font-size: 13px;
+  width: 100%;
+  text-align: center;
+  padding: 8px 12px;
+  background: #f8f9fa;
+  border-radius: 4px;
+  border: 1px solid #e9ecef;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.image-preview {
+  text-align: center;
+  margin: 12px 0 5px 0;
+  padding: 8px;
+  background: white;
+  border-radius: 8px;
+  border: 2px dashed #d1d5db;
+  display: none;
+}
+
+.preview-img {
+  max-width: 100%;
+  max-height: 120px;
+  width: auto;
+  height: auto;
+  border-radius: 6px;
+  object-fit: contain;
+  background: #f9fafb;
+  padding: 4px;
+}
+
+    .preview-info {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 8px;
+      font-size: 11px;
+      color: #666;
+      flex-wrap: wrap;
+    }
+
+    .preview-info span {
+      background: #f3f4f6;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-family: monospace;
+    }
+
+   .preview-actions {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
+    }
+
+    .preview-cancel-btn {
+      background: #dc3545;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      transition: all 0.3s;
+    }
+
+    .preview-cancel-btn:hover {
+      background: #c82333;
+    }
+
+    .file-input {
+      display: none;
+    }
+
+    .validation-message {
+      font-size: 11px;
+      margin-top: 5px;
+      display: none;
+    }
+
+    .validation-error {
+      color: #dc3545;
+      display: block;
+    }
+
+    .validation-success {
+      color: #28a745;
+      display: block;
+    }
+
+    .password-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
+    .password-wrapper i {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: #888;
+      transition: color 0.3s ease;
+    }
+
+    .password-wrapper i:hover { color: #2f8d46; }
+
+    .error { border-color: #ff4d4d !important; box-shadow: 0 0 6px rgba(255, 77, 77, 0.4); }
+    .error-text { 
+      color: #d62828; 
+      font-size: 13px; 
+      text-align: left; 
+      margin-top: 5px; 
+      margin-bottom: 5px; 
+      display: none;
+      padding: 8px 12px;
+      background: #fef2f2;
+      border-radius: 6px;
+    }
+
+    .document-section {
+      text-align: left;
+      margin: 20px 0;
+      padding: 20px;
+      background: linear-gradient(135deg, #f8f9fa, #ffffff);
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .document-section h3 {
+      color: #2f8d46;
+      font-size: 16px;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .document-section h3 i {
+      font-size: 14px;
+    }
+
+    button {
+      width: 100%;
+      background: linear-gradient(135deg, #2f8d46, #34a853);
+      color: white;
+      border: none;
+      padding: 14px;
+      margin-top: 15px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 15px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(47, 141, 70, 0.3);
+    }
+
+    button:hover { 
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(47, 141, 70, 0.4);
+    }
+
+    button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    button.loading {
+      position: relative;
+      pointer-events: none;
+      opacity: 0.8;
+    }
+
+    button.loading::after {
+      content: "";
+      width: 18px;
+      height: 18px;
+      border: 3px solid #fff;
+      border-top-color: transparent;
+      border-radius: 50%;
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: translateY(-50%) rotate(360deg); } }
+
+    p { margin-top: 18px; font-size: 14px; color: #333; }
+    a { color: #2f8d46; font-weight: bold; text-decoration: none; transition: all 0.3s ease; }
+    a:hover { text-decoration: underline; color: #256f38; }
+
+  @media (max-width: 480px) {
+  .container { width: 100%; padding: 30px 25px; }
+  .logo img { width: 150px; }
+  .file-input-container { flex-direction: column; align-items: stretch; }
+  .file-select-btn { width: 100%; }
+  .file-name { text-align: center; }
+  .preview-img {
+    max-height: 100px;
+  }
+}
+
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="logo">
+      <img src="assets/images/Minimalist_color_Canva-removebg-preview.png" alt="FindIt Logo" />
+    </div>
+
+    <h2>Create Account</h2>
+
+    <form id="signupForm">
+      <input type="text" id="fullname" placeholder="Full Name" required />
+
+      <input type="email" id="email" placeholder="Email" required />
+      <div id="emailError" class="error-text">⚠ Invalid email format</div>
+
+      <div class="password-wrapper">
+        <input type="password" id="password" placeholder="Password" required />
+        <i class="fa-solid fa-eye" id="togglePassword"></i>
+      </div>
+      <div id="passwordError" class="error-text">⚠ Password must be at least 6 characters</div>
+
+      <input type="text" id="address" placeholder="Complete Address" required />
+
+      <select id="role" required>
+        <option value="">Select Role</option>
+        <option value="retailer">Retailer</option>
+        <option value="supplier">Supplier</option>
+      </select>
+
+      <div class="document-section">
+        <h3><i class="fas fa-file-contract"></i> Business Verification Documents</h3>
+        <p style="font-size: 12px; color: #666; margin-bottom: 15px; line-height: 1.5;">
+          Please upload your verification documents for account approval.
+          <br><strong>Supported formats:</strong> JPG, PNG, GIF
+        </p>
+
+        <div class="file-upload-group">
+          <label class="file-upload-label">
+            <i class="fas fa-file-invoice"></i>
+            Municipal/Business Permit:
+          </label>
+          <div class="file-input-container">
+            <input type="file" id="municipalPermitFile" class="file-input" accept="image/*" />
+            <button type="button" class="file-select-btn" onclick="document.getElementById('municipalPermitFile').click()">
+              <i class="fas fa-folder-open"></i> Choose File
+            </button>
+            <span id="municipalPermitFileName" class="file-name">No file selected</span>
+          </div>
+          
+          <div class="image-preview" id="municipalPermitPreview">
+            <img id="municipalPermitPreviewImage" src="" alt="Permit Preview" class="preview-img">
+            <div class="preview-info">
+              <span id="municipalPermitFileSize">0 KB</span>
+              <span id="municipalPermitDimensions">0x0</span>
+            </div>
+            <div class="preview-actions">
+              <button type="button" class="preview-cancel-btn" onclick="cancelUpload('municipalPermit')">
+                <i class="fas fa-times"></i> Remove
+              </button>
+            </div>
+          </div>
+          <div id="permitError" class="validation-message"></div>
+        </div>
+
+        <div class="file-upload-group">
+          <label class="file-upload-label">
+            <i class="fas fa-receipt"></i>
+            BIR Registration:
+          </label>
+          <div class="file-input-container">
+            <input type="file" id="birRegistrationFile" class="file-input" accept="image/*" />
+            <button type="button" class="file-select-btn" onclick="document.getElementById('birRegistrationFile').click()">
+              <i class="fas fa-folder-open"></i> Choose File
+            </button>
+            <span id="birRegistrationFileName" class="file-name">No file selected</span>
+          </div>
+          
+          <div class="image-preview" id="birRegistrationPreview">
+            <img id="birRegistrationPreviewImage" src="" alt="BIR Preview" class="preview-img">
+            <div class="preview-info">
+              <span id="birRegistrationFileSize">0 KB</span>
+              <span id="birRegistrationDimensions">0x0</span>
+            </div>
+            <div class="preview-actions">
+              <button type="button" class="preview-cancel-btn" onclick="cancelUpload('birRegistration')">
+                <i class="fas fa-times"></i> Remove
+              </button>
+            </div>
+          </div>
+          <div id="birError" class="validation-message"></div>
+        </div>
+
+        <div class="file-upload-group">
+          <label class="file-upload-label">
+            <i class="fas fa-id-card"></i>
+            Valid ID:
+          </label>
+          <div class="file-input-container">
+            <input type="file" id="validIdFile" class="file-input" accept="image/*" />
+            <button type="button" class="file-select-btn" onclick="document.getElementById('validIdFile').click()">
+              <i class="fas fa-folder-open"></i> Choose File
+            </button>
+            <span id="validIdFileName" class="file-name">No file selected</span>
+          </div>
+          
+          <div class="image-preview" id="validIdPreview">
+            <img id="validIdPreviewImage" src="" alt="ID Preview" class="preview-img">
+            <div class="preview-info">
+              <span id="validIdFileSize">0 KB</span>
+              <span id="validIdDimensions">0x0</span>
+            </div>
+            <div class="preview-actions">
+              <button type="button" class="preview-cancel-btn" onclick="cancelUpload('validId')">
+                <i class="fas fa-times"></i> Remove
+              </button>
+            </div>
+          </div>
+          <div id="idError" class="validation-message"></div>
+        </div>
+
+      </div>
+
+      <button type="submit" id="signupBtn">Sign Up for Verification</button>
+    </form>
+
+    <p>Already have an account? <a href="login.html">Login</a></p>
+  </div>
+
+  <script>
+    const fileData = {
+      municipalPermit: null,
+      birRegistration: null,
+      validId: null
+    };
+
+    function compressImage(dataUrl, maxWidth, maxHeight, quality) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.src = dataUrl;
+        
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          
+          let width = img.width;
+          let height = img.height;
+          
+          if (width > height) {
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+          } else {
+            if (height > maxHeight) {
+              width = Math.round((width * maxHeight) / height);
+              height = maxHeight;
+            }
+          }
+          
+          canvas.width = width;
+          canvas.height = height;
+          
+          ctx.drawImage(img, 0, 0, width, height);
+          
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+          resolve({
+            dataUrl: compressedDataUrl,
+            width: width,
+            height: height,
+            size: Math.round((compressedDataUrl.length * 3) / 4)
+          });
+        };
+        
+        img.onerror = function() {
+          resolve({
+            dataUrl: dataUrl,
+            width: img.width,
+            height: img.height,
+            size: Math.round((dataUrl.length * 3) / 4)
+          });
+        };
+      });
+    }
+
+    function cancelUpload(type) {
+      const fileInput = document.getElementById(`${type}File`);
+      const preview = document.getElementById(`${type}Preview`);
+      const fileName = document.getElementById(`${type}FileName`);
+      const error = document.getElementById(`${type === 'municipalPermit' ? 'permit' : type === 'birRegistration' ? 'bir' : 'id'}Error`);
+      
+      fileInput.value = '';
+      fileData[type] = null;
+      preview.style.display = 'none';
+      fileName.textContent = 'No file selected';
+      error.textContent = '';
+      error.className = 'validation-message';
+    }
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDzCYriiINDxB0lTzkOR3_1po8QE3VgBi0",
+      authDomain: "findit-auth-cc584.firebaseapp.com",
+      projectId: "findit-auth-cc584",
+      storageBucket: "findit-auth-cc584.appspot.com",
+      messagingSenderId: "840740649159",
+      appId: "1:840740649159:web:7860da2f934b76587b26e2"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const email = document.getElementById("email");
+    const password = document.getElementById("password");
+    const signupBtn = document.getElementById("signupBtn");
+
+    const emailError = document.getElementById("emailError");
+    const passwordError = document.getElementById("passwordError");
+    const permitError = document.getElementById("permitError");
+    const birError = document.getElementById("birError");
+    const idError = document.getElementById("idError");
+
+    email.addEventListener("input", () => {
+      const pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!pattern.test(email.value.trim())) {
+        email.classList.add("error");
+        emailError.style.display = "block";
+      } else {
+        email.classList.remove("error");
+        emailError.style.display = "none";
+      }
+    });
+
+    password.addEventListener("input", () => {
+      if (password.value.length < 6) {
+        password.classList.add("error");
+        passwordError.style.display = "block";
+      } else {
+        password.classList.remove("error");
+        passwordError.style.display = "none";
+      }
+    });
+
+    function setupFileInput(fileInputId, type) {
+      const fileInput = document.getElementById(fileInputId);
+      const fileName = document.getElementById(`${type}FileName`);
+      const preview = document.getElementById(`${type}Preview`);
+      const previewImage = document.getElementById(`${type}PreviewImage`);
+      const fileSize = document.getElementById(`${type}FileSize`);
+      const dimensions = document.getElementById(`${type}Dimensions`);
+      const error = document.getElementById(`${type === 'municipalPermit' ? 'permit' : type === 'birRegistration' ? 'bir' : 'id'}Error`);
+
+      fileInput.addEventListener('change', async function(e) {
+        const file = e.target.files[0];
+        
+        fileData[type] = null;
+        error.textContent = '';
+        error.className = 'validation-message';
+
+        if (!file) {
+          preview.style.display = 'none';
+          fileName.textContent = 'No file selected';
+          return;
+        }
+
+        if (!file.type.startsWith('image/')) {
+          error.textContent = '❌ Please select an image file (JPEG, PNG, GIF, etc.)';
+          error.className = 'validation-message validation-error';
+          return;
+        }
+
+        const maxSize = 2 * 1024 * 1024;
+        if (file.size > maxSize) {
+          error.textContent = '❌ Image size too large. Please select a smaller image.';
+          error.className = 'validation-message validation-error';
+          return;
+        }
+
+        error.textContent = '⏳ Compressing image...';
+        error.className = 'validation-message';
+
+        try {
+          const reader = new FileReader();
+          reader.onload = async function(event) {
+            const originalDataUrl = event.target.result;
+            
+            const compressedResult = await compressImage(originalDataUrl, 800, 600, 0.7);
+            
+            if (compressedResult.size > 900000) {
+              error.textContent = '❌ Image still too large after compression. Please try a smaller image.';
+              error.className = 'validation-message validation-error';
+              return;
+            }
+
+            previewImage.src = compressedResult.dataUrl;
+            dimensions.textContent = `${compressedResult.width} × ${compressedResult.height}`;
+            
+            fileData[type] = {
+              file: file,
+              dataUrl: compressedResult.dataUrl,
+              dimensions: { width: compressedResult.width, height: compressedResult.height },
+              size: compressedResult.size
+            };
+
+            fileName.textContent = file.name;
+            const sizeInKB = Math.round(file.size / 1024);
+            const compressedSizeKB = Math.round(compressedResult.size / 1024);
+            fileSize.textContent = `Original: ${sizeInKB} KB → Compressed: ${compressedSizeKB} KB`;
+
+            preview.style.display = 'block';
+            
+            error.textContent = '✅ Image compressed and ready for upload';
+            error.className = 'validation-message validation-success';
+          };
+          
+          reader.readAsDataURL(file);
+
+        } catch (error) {
+          console.error("Error processing image:", error);
+          error.textContent = '❌ Error processing image. Please try another file.';
+          error.className = 'validation-message validation-error';
+        }
+      });
+    }
+
+    setupFileInput('municipalPermitFile', 'municipalPermit');
+    setupFileInput('birRegistrationFile', 'birRegistration');
+    setupFileInput('validIdFile', 'validId');
+
+    document.getElementById("togglePassword").addEventListener("click", () => {
+      const type = password.type === "password" ? "text" : "password";
+      password.type = type;
+      document.getElementById("togglePassword").classList.toggle("fa-eye-slash");
+    });
+
+    document.getElementById("signupForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const hasErrors = 
+        email.classList.contains("error") || 
+        password.classList.contains("error") ||
+        !fileData.municipalPermit ||
+        !fileData.birRegistration ||
+        !fileData.validId;
+
+      if (hasErrors) {
+        Swal.fire({ 
+          icon: "error", 
+          title: "Invalid Input", 
+          text: "Please upload all required verification documents.",
+          confirmButtonColor: "#2f8d46"
+        });
+        return;
+      }
+
+      signupBtn.classList.add("loading");
+      signupBtn.disabled = true;
+
+      try {
+        const fullname = document.getElementById("fullname").value.trim();
+        const address = document.getElementById("address").value.trim();
+        const role = document.getElementById("role").value;
+
+        const userCred = await createUserWithEmailAndPassword(auth, email.value.trim(), password.value.trim());
+        const user = userCred.user;
+
+        await setDoc(doc(db, "users", user.uid), {
+          fullname,
+          email: email.value.trim(),
+          address,
+          role,
+          status: "pending",
+          documents: {
+            municipalPermit: fileData.municipalPermit.dataUrl,
+            birRegistration: fileData.birRegistration.dataUrl,
+            validId: fileData.validId.dataUrl
+          },
+          createdAt: new Date().toISOString(),
+          verifiedBy: null,
+          verifiedAt: null,
+          rejectionReason: null
+        });
+
+        Swal.fire({
+          icon: "success",
+          title: "Account Submitted for Verification!",
+          html: `
+            <p>Your account has been created successfully and is pending verification.</p>
+            <p><strong>Next Steps:</strong></p>
+            <ul style="text-align: left; margin: 10px 0;">
+              <li>Admin will review your documents</li>
+              <li>You will be notified once verified</li>
+              <li>This process usually takes 1-2 business days</li>
+            </ul>
+          `,
+          confirmButtonColor: "#2f8d46",
+          background: "#fff",
+          color: "#333"
+        }).then(() => {
+          window.location.href = "login.html";
+        });
+
+      } catch (error) {
+        Swal.fire({ 
+          icon: "error", 
+          title: "Signup Failed", 
+          text: error.message,
+          confirmButtonColor: "#2f8d46"
+        });
+      }
+
+      signupBtn.classList.remove("loading");
+      signupBtn.disabled = false;
+    });
+  </script>
+</body>
+</html>

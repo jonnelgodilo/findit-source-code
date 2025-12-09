@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindIt | Supplier Messages</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <style>
+    :root {
+      --primary: #2f8d46;
+      --primary-dark: #256f38;
+      --primary-light: #e8f5e9;
+      --accent: #2f8d46;
+      --text: #333333;
+      --text-light: #666666;
+      --text-lighter: #888888;
+      --bg: #f9fafb;
+      --card-bg: #ffffff;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      --shadow-light: 0 2px 10px rgba(0, 0, 0, 0.05);
+      --radius: 12px;
+      --transition: all 0.3s ease;
+      --mobile-nav-green: #d4edda;
+    }
+
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .main-content {
+      margin-left: 240px;
+      padding: 30px;
+      background: var(--bg);
+      min-height: 100vh;
+      transition: margin-left 0.3s ease;
+    }
+
+    .tab-bar {
+      display: flex;
+      background: transparent;
+      margin-bottom: 30px;
+      border-bottom: 2px solid #e0e0e0;
+    }
+
+    .tab {
+      flex: none;
+      text-align: center;
+      padding: 16px 40px;
+      cursor: pointer;
+      font-weight: 600;
+      background: transparent;
+      color: var(--text-light);
+      transition: var(--transition);
+      position: relative;
+      border: none;
+      font-size: 16px;
+    }
+
+    .tab.active {
+      color: var(--primary);
+    }
+
+    .tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: var(--primary);
+    }
+
+    .content-section {
+      width: 100%;
+      background: transparent;
+      margin: 0;
+      padding: 0;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message-card {
+      border: 1px solid #e0e0e0;
+      border-radius: var(--radius);
+      background: var(--card-bg);
+      padding: 20px 25px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 25px;
+      margin-bottom: 15px;
+      width: 100%;
+      min-height: 120px;
+      transition: var(--transition);
+    }
+
+    .message-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+    }
+
+    .message-content {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex: 1;
+    }
+
+    .message-card img {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: #f0f0f0;
+      object-fit: cover;
+      border: 2px solid #eaeaea;
+      flex-shrink: 0;
+    }
+
+    .message-details {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .message-details h4 {
+      margin: 0;
+      color: var(--primary);
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .message-details p {
+      margin: 0;
+      color: var(--text-light);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .message-details .product-list {
+      background: var(--primary-light);
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin: 5px 0;
+      font-size: 12px;
+      line-height: 1.4;
+      max-height: 80px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .message-details .product-list.truncated {
+      max-height: 60px;
+    }
+
+    .message-details .product-list.truncated::after {
+      content: '...';
+      position: absolute;
+      bottom: 5px;
+      right: 8px;
+      background: var(--primary-light);
+      padding: 0 4px;
+      color: var(--text-light);
+    }
+
+    .message-details .total {
+      font-weight: 600;
+      color: var(--primary);
+      font-size: 14px;
+    }
+
+    .message-actions {
+      display: flex;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .status-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .status-btn:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+
+    .status-confirmed {
+      background: var(--accent);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-lighter);
+    }
+
+    .empty-state i {
+      font-size: 64px;
+      margin-bottom: 20px;
+      color: #e0e0e0;
+    }
+
+    .empty-state p {
+      font-size: 16px;
+      margin: 0;
+    }
+
+    .order-count {
+      background: var(--primary);
+      color: white;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-left: 8px;
+    }
+
+    @media (max-width: 768px) {
+      .mobile-navbar {
+        display: block;
+      }
+
+      .header {
+        display: none;
+      }
+
+      .main-content {
+        margin-top: 50px;
+        margin-left: 0;
+        padding: 20px 15px;
+      }
+
+      .sidebar {
+        left: -240px;
+      }
+      
+      .sidebar.active {
+        left: 0;
+      }
+
+      .tab {
+        flex: 1;
+        text-align: center;
+        font-size: 14px;
+        padding: 14px 0;
+      }
+
+      .message-card {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 18px;
+        gap: 15px;
+      }
+
+      .message-actions {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .status-btn {
+        flex: 1;
+        justify-content: center;
+        padding: 8px 12px;
+        border-radius: 4px;
+      }
+
+      .profile-dropdown,
+      .mobile-profile-dropdown {
+        right: -10px;
+        width: 200px;
+      }
+    }
+
+    @media (min-width: 769px) {
+      .mobile-navbar {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav class="mobile-navbar">
+    <div class="nav-content">
+      <button class="sidebar-toggle" id="mobileSidebarToggle">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <div class="mobile-profile-section">
+        <button class="mobile-profile-btn" id="mobileProfileBtn">
+          <i class="fas fa-user-circle" id="mobileProfileIcon"></i>
+        </button>
+
+        <div class="mobile-profile-dropdown" id="mobileProfileDropdown">
+          <div class="user-info">
+            <div class="greeting" id="mobileUserGreeting">Loading...</div>
+            <div class="role" id="mobileUserRole">Supplier</div>
+          </div>
+
+          <button class="dropdown-item" id="mobileMyProfileBtn">
+            <i class="fas fa-user"></i> My Profile
+          </button>
+
+          <button class="dropdown-item" id="mobileLogoutBtn">
+            <i class="fas fa-sign-out-alt"></i> Log Out
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="sidebar" id="sidebar">
+    <div class="logo">
+      <img src="assets/images/Minimalist_color_Canva-removebg-preview.png" alt="FindIt Logo" />
+    </div>
+
+    <div class="menu">
+      <a href="supplier-home.html"><i class="fas fa-home"></i> Home</a>
+      <a href="supplier-messages.html" class="active"><i class="fas fa-envelope"></i> Messages</a>
+      <a href="supplier-transaction.html"><i class="fas fa-receipt"></i> Transaction</a>
+    </div>
+  </div>
+
+  <div class="main-content">
+
+    <div class="header">
+      <div class="profile-section">
+        <button class="profile-btn" id="profileBtn">
+          <i class="fas fa-user-circle" id="desktopProfileIcon"></i>
+        </button>
+
+        <div class="profile-dropdown" id="profileDropdown">
+          <div class="user-info">
+            <div class="greeting" id="userGreeting">Loading...</div>
+            <div class="role" id="userRole">Supplier</div>
+          </div>
+
+          <button class="dropdown-item" id="myProfileBtn">
+            <i class="fas fa-user"></i> My Profile
+          </button>
+
+          <button class="dropdown-item" id="logoutBtn">
+            <i class="fas fa-sign-out-alt"></i> Log Out
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <div class="tab active" id="incomingTab">INCOMING REQUESTS</div>
+      <div class="tab" id="confirmedTab">CONFIRMED REPLIES</div>
+    </div>
+
+    <div class="content-section" id="incomingSection">
+      <div class="empty-state">
+        <i class="fas fa-envelope-open"></i>
+        <p>Loading messages...</p>
+      </div>
+    </div>
+
+    <div class="content-section" id="confirmedSection" style="display:none;">
+      <div class="empty-state">
+        <i class="fas fa-check-circle"></i>
+        <p>Loading confirmed replies...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const mobileSidebarToggle = document.getElementById("mobileSidebarToggle");
+    const sidebar = document.getElementById("sidebar");
+    const sidebarOverlay = document.getElementById("sidebarOverlay");
+    const body = document.body;
+
+    const mobileProfileBtn = document.getElementById("mobileProfileBtn");
+    const mobileProfileDropdown = document.getElementById("mobileProfileDropdown");
+    const mobileMyProfileBtn = document.getElementById("mobileMyProfileBtn");
+
+    const profileBtn = document.getElementById("profileBtn");
+    const profileDropdown = document.getElementById("profileDropdown");
+    const myProfileBtn = document.getElementById("myProfileBtn");
+
+    mobileSidebarToggle.addEventListener("click", () => {
+      if (window.innerWidth <= 768) {
+        sidebar.classList.add("active");
+        body.classList.add("sidebar-active");
+      }
+    });
+
+    sidebarOverlay.addEventListener("click", () => {
+      sidebar.classList.remove("active");
+      body.classList.remove("sidebar-active");
+    });
+
+    const menuLinks = document.querySelectorAll('.sidebar .menu a');
+    menuLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        if (window.innerWidth <= 768) {
+          sidebar.classList.remove("active");
+          body.classList.remove("sidebar-active");
+        }
+      });
+    });
+
+    mobileProfileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      mobileProfileDropdown.classList.toggle('show');
+    });
+
+    profileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      profileDropdown.classList.toggle('show');
+    });
+
+    document.addEventListener('click', () => {
+      mobileProfileDropdown.classList.remove('show');
+      profileDropdown.classList.remove('show');
+    });
+
+    mobileProfileDropdown.addEventListener('click', (e) => e.stopPropagation());
+    profileDropdown.addEventListener('click', (e) => e.stopPropagation());
+
+    mobileMyProfileBtn.addEventListener('click', () => {
+      window.location.href = 'supplier-profile-page.html';
+      mobileProfileDropdown.classList.remove('show');
+    });
+
+    myProfileBtn.addEventListener('click', () => {
+      window.location.href = 'supplier-profile-page.html';
+      profileDropdown.classList.remove('show');
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 768) {
+        sidebar.classList.remove("active");
+        body.classList.remove("sidebar-active");
+      }
+    });
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getFirestore, collection, query, onSnapshot, orderBy, where, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDzCYriiINDxB0lTzkOR3_1po8QE3VgBi0",
+      authDomain: "findit-auth-cc584.firebaseapp.com",
+      projectId: "findit-auth-cc584",
+      storageBucket: "findit-auth-cc584.appspot.com",
+      messagingSenderId: "840740649159",
+      appId: "1:840740649159:web:7860da2f934b76587b26e2"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    const incomingSection = document.getElementById("incomingSection");
+    const confirmedSection = document.getElementById("confirmedSection");
+
+    let allMessages = [];
+    let currentUserData = null;
+
+    function getFirstName(fullName) {
+      if (!fullName) return 'Supplier';
+      return fullName.split(' ')[0];
+    }
+
+    function setUserInfo(userName, userRole, profilePhoto = null) {
+      const firstName = getFirstName(userName);
+
+      document.getElementById("userGreeting").textContent = `Hi, ${firstName}`;
+      document.getElementById("userRole").textContent = userRole;
+
+      document.getElementById("mobileUserGreeting").textContent = `Hi, ${firstName}`;
+      document.getElementById("mobileUserRole").textContent = userRole;
+
+      const desktopIcon = document.getElementById("desktopProfileIcon");
+      const mobileIcon = document.getElementById("mobileProfileIcon");
+
+      if (profilePhoto && !profilePhoto.includes('via.placeholder.com')) {
+        if (desktopIcon) {
+          desktopIcon.style.display = 'none';
+          let existingImg = desktopIcon.nextElementSibling;
+          if (!existingImg || !existingImg.classList.contains('profile-img')) {
+            const img = document.createElement('img');
+            img.src = profilePhoto;
+            img.className = 'profile-img';
+            img.style.width = '32px';
+            img.style.height = '32px';
+            img.style.borderRadius = '50%';
+            img.style.objectFit = 'cover';
+            desktopIcon.parentNode.insertBefore(img, desktopIcon.nextSibling);
+          } else {
+            existingImg.src = profilePhoto;
+          }
+        }
+        
+        if (mobileIcon) {
+          mobileIcon.style.display = 'none';
+          let existingImg = mobileIcon.nextElementSibling;
+          if (!existingImg || !existingImg.classList.contains('profile-img')) {
+            const img = document.createElement('img');
+            img.src = profilePhoto;
+            img.className = 'profile-img';
+            img.style.width = '32px';
+            img.style.height = '32px';
+            img.style.borderRadius = '50%';
+            img.style.objectFit = 'cover';
+            mobileIcon.parentNode.insertBefore(img, mobileIcon.nextSibling);
+          } else {
+            existingImg.src = profilePhoto;
+          }
+        }
+      } else {
+        if (desktopIcon) {
+          desktopIcon.style.display = 'block';
+          const existingImg = desktopIcon.nextElementSibling;
+          if (existingImg && existingImg.classList.contains('profile-img')) {
+            existingImg.remove();
+          }
+        }
+        if (mobileIcon) {
+          mobileIcon.style.display = 'block';
+          const existingImg = mobileIcon.nextElementSibling;
+          if (existingImg && existingImg.classList.contains('profile-img')) {
+            existingImg.remove();
+          }
+        }
+      }
+    }
+
+    async function getRetailerProfile(retailerId, retailerName) {
+      if (!retailerId) {
+        return `https://ui-avatars.com/api/?name=${encodeURIComponent(retailerName)}&background=2f8d46&color=fff&size=100`;
+      }
+
+      try {
+        const retailerDoc = await getDoc(doc(db, "users", retailerId));
+        if (retailerDoc.exists()) {
+          const retailerData = retailerDoc.data();
+          if (retailerData.profilePhoto) {
+            return retailerData.profilePhoto;
+          }
+        }
+      } catch (error) {
+        console.error("Error fetching retailer profile:", error);
+      }
+
+      return `https://ui-avatars.com/api/?name=${encodeURIComponent(retailerName)}&background=2f8d46&color=fff&size=100`;
+    }
+
+    function truncateProductList(products, maxLines = 2) {
+      if (products.length <= maxLines) {
+        return products.map(p =>
+          `${p.name} ₱${p.price} × ${p.qty} = ₱${(p.price * p.qty).toFixed(2)}`
+        ).join("<br>");
+      }
+
+      const displayed = products.slice(0, maxLines);
+      const remaining = products.length - maxLines;
+
+      let list = displayed.map(p =>
+        `${p.name} ₱${p.price} × ${p.qty} = ₱${(p.price * p.qty).toFixed(2)}`
+      ).join("<br>");
+
+      return `${list}<br>+${remaining} more products...`;
+    }
+
+    async function loadUserData(userId) {
+      try {
+        const userDoc = await getDoc(doc(db, "users", userId));
+        if (userDoc.exists()) {
+          const userData = userDoc.data();
+          const userName = userData.fullname || userData.name || userData.businessName || "Supplier User";
+          const userRole = userData.role || userData.type || "Supplier";
+          const profilePhoto = userData.profilePhoto || '';
+
+          setUserInfo(userName, userRole, profilePhoto);
+          currentUserData = userData;
+        } else {
+          setUserInfo("Supplier User", "Supplier");
+        }
+      } catch (error) {
+        console.error("Error loading user data:", error);
+        setUserInfo("Supplier User", "Supplier");
+      }
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        const supplierId = user.uid;
+        localStorage.setItem("supplierId", supplierId);
+        loadUserData(supplierId);
+        loadMessages(supplierId);
+      } else {
+        setUserInfo("Supplier User", "Supplier");
+      }
+    });
+    function loadMessages(supplierId) {
+      const q = query(
+        collection(db, "messages"),
+        where("supplierId", "==", supplierId),
+        orderBy("timestamp", "desc")
+      );
+
+      onSnapshot(q, async (snapshot) => {
+        if (snapshot.empty) {
+          renderMessages([]);
+          return;
+        }
+
+        const messagesWithProfiles = [];
+
+        for (const docSnap of snapshot.docs) {
+          const data = docSnap.data();
+          const messageData = { 
+            id: docSnap.id,
+            ...data,
+            timestamp: data.timestamp?.toDate?.() || new Date()
+          };
+
+          const retailerName = messageData.retailerName || messageData.receipt?.retailer || "Retailer";
+          const retailerId = messageData.retailerId || null;
+
+          messageData.retailerProfile = await getRetailerProfile(retailerId, retailerName);
+          messagesWithProfiles.push(messageData);
+        }
+
+        allMessages = messagesWithProfiles;
+        renderMessages(allMessages);
+      });
+    }
+
+    function renderMessages(messages) {
+      const pending = messages.filter(m => !m.status || m.status === "pending");
+      const confirmed = messages.filter(m => m.status === "confirmed");
+
+      incomingSection.innerHTML = '';
+      if (pending.length === 0) {
+        incomingSection.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-envelope-open"></i>
+            <p>No new messages.</p>
+          </div>`;
+      } else {
+        pending.forEach(msg => {
+          const r = msg.receipt || {};
+          const products = r.products || [];
+          const productList = truncateProductList(products, 2);
+          const shouldTruncate = products.length > 2;
+
+          const total = products.reduce((sum, p) => sum + (p.price * p.qty), 0);
+          const retailerName = msg.retailerName || r.retailer || "Retailer";
+
+          incomingSection.innerHTML += `
+            <div class="message-card">
+              <div class="message-content">
+                <img src="${msg.retailerProfile}" alt="${retailerName}'s Profile">
+                <div class="message-details">
+                  <h4>${retailerName}</h4>
+                  <p><strong>Date:</strong> ${msg.timestamp?.toLocaleDateString() || r.date || "N/A"}</p>
+                  <p><strong>Message:</strong> ${msg.message || "No message"}</p>
+
+                  ${products.length > 0 ? `
+                  <div class="product-list ${shouldTruncate ? 'truncated' : ''}">
+                    <strong>Products:</strong><br>${productList}
+                  </div>
+                  <p class="total"><strong>Total:</strong> ₱${total.toFixed(2)}</p>
+                  ` : ''}
+                </div>
+              </div>
+              <div class="message-actions">
+                <button class="status-btn" onclick="replyToOrder('${msg.id}')">
+                  <i class="fas fa-reply"></i> Reply
+                </button>
+              </div>
+            </div>`;
+        });
+      }
+
+      confirmedSection.innerHTML = '';
+      if (confirmed.length === 0) {
+        confirmedSection.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-check-circle"></i>
+            <p>No confirmed replies yet.</p>
+          </div>`;
+      } else {
+        const grouped = {};
+
+        confirmed.forEach(msg => {
+          const key = msg.retailerId || msg.retailerName || "Unknown";
+
+          if (!grouped[key]) {
+            grouped[key] = {
+              retailerName: msg.retailerName || msg.receipt?.retailer || "Retailer",
+              retailerId: msg.retailerId || "",
+              profile: msg.retailerProfile,
+              orderCount: 1,
+              latestOrderDate: msg.timestamp,
+              latestMessage: msg
+            };
+          } else {
+            grouped[key].orderCount++;
+            if (msg.timestamp > grouped[key].latestOrderDate) {
+              grouped[key].latestOrderDate = msg.timestamp;
+              grouped[key].latestMessage = msg;
+            }
+          }
+        });
+
+        Object.values(grouped).forEach(ret => {
+          const latestDate = ret.latestOrderDate?.toLocaleDateString() || "N/A";
+
+          confirmedSection.innerHTML += `
+            <div class="message-card">
+              <div class="message-content">
+                <img src="${ret.profile}" alt="${ret.retailerName}'s Profile">
+                <div class="message-details">
+                  <h4>${ret.retailerName} 
+                    <span class="order-count">${ret.orderCount} order${ret.orderCount > 1 ? 's' : ''}</span>
+                  </h4>
+                  <p><strong>Latest Order:</strong> ${latestDate}</p>
+                  <p><strong>Status:</strong> Confirmed</p>
+                  <p><strong>Total Orders:</strong> ${ret.orderCount}</p>
+                </div>
+              </div>
+              <div class="message-actions">
+                <button class="status-btn status-confirmed" onclick="openChat('${ret.retailerId}', '${ret.retailerName}')">
+                  <i class="fas fa-comments"></i> View Chat
+                </button>
+              </div>
+            </div>`;
+        });
+      }
+    }
+
+    window.replyToOrder = (id) => {
+      const msg = allMessages.find(m => m.id === id);
+      if (!msg) return alert("Message not found!");
+
+      const r = msg.receipt || {};
+
+      const data = {
+        retailer: r.retailer || msg.retailerName || "Retailer",
+        date: r.date || "N/A",
+        message: msg.message || "",
+        products: r.products || [],
+        total: r.products?.reduce((s, p) => s + (p.price * p.qty), 0) || 0,
+        retailerId: msg.retailerId || null
+      };
+
+      localStorage.setItem("selectedOrder", JSON.stringify(data));
+      localStorage.setItem("selectedMessageId", id);
+      window.location.href = "contact.html";
+    };
+
+    window.openChat = (retailerId, retailerName) => {
+      const data = { retailerId, retailerName };
+      localStorage.setItem("chatData", JSON.stringify(data));
+      window.location.href = "supplier-chat.html";
+    };
+
+    const incomingTab = document.getElementById("incomingTab");
+    const confirmedTab = document.getElementById("confirmedTab");
+
+    incomingTab.addEventListener("click", () => switchTab("incoming"));
+    confirmedTab.addEventListener("click", () => switchTab("confirmed"));
+
+    function switchTab(tab) {
+      if (tab === "incoming") {
+        incomingTab.classList.add("active");
+        confirmedTab.classList.remove("active");
+        incomingSection.style.display = "block";
+        confirmedSection.style.display = "none";
+      } else {
+        confirmedTab.classList.add("active");
+        incomingTab.classList.remove("active");
+        incomingSection.style.display = "none";
+        confirmedSection.style.display = "block";
+      }
+    }
+
+    if (window.location.hash === "#confirmedTab") {
+      switchTab("confirmed");
+    }
+  </script>
+
+  <script type="module" src="logout.js"></script>
+
+</body>
+</html>
